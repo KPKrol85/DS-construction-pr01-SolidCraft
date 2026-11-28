@@ -27,23 +27,23 @@ const HOME_PAGE = "/index.html";
 const NAVIGATION_WAIT = { timeout: 5000 };
 
 const ENTRIES = [
-  ["oferta-kompleksowe", "Remonty kompleksowe", "oferta/remonty.html"],
-  ["oferta-lazienki", "Łazienki", "oferta/lazienki.html"],
-  ["oferta-malowanie", "Malowanie i gładzie", "oferta/malowanie.html"],
-  ["oferta-kafelkowanie", "Kafelkowanie", "oferta/kafelkowanie.html"],
-  ["oferta-elektryka", "Elektryka", "oferta/elektryka.html"],
-  ["oferta-hydraulika", "Hydraulika", "oferta/hydraulika.html"],
+  ["oferta-kompleksowe", "Remonty kompleksowe", "services/renovations.html"],
+  ["oferta-lazienki", "Łazienki", "services/bathrooms.html"],
+  ["oferta-malowanie", "Malowanie i gładzie", "services/painting.html"],
+  ["oferta-kafelkowanie", "Kafelkowanie", "services/tiling.html"],
+  ["oferta-elektryka", "Elektryka", "services/electrical.html"],
+  ["oferta-hydraulika", "Hydraulika", "services/plumbing.html"],
 ];
 
 /* Service page, its service value, and its two contact CTAs: the upper one in
    the content and the closing one in the end band. */
 const SERVICE_PAGES = [
-  ["/oferta/remonty.html", "Remonty kompleksowe"],
-  ["/oferta/lazienki.html", "Łazienki"],
-  ["/oferta/malowanie.html", "Malowanie i gładzie"],
-  ["/oferta/kafelkowanie.html", "Kafelkowanie"],
-  ["/oferta/elektryka.html", "Elektryka"],
-  ["/oferta/hydraulika.html", "Hydraulika"],
+  ["/services/renovations.html", "Remonty kompleksowe"],
+  ["/services/bathrooms.html", "Łazienki"],
+  ["/services/painting.html", "Malowanie i gładzie"],
+  ["/services/tiling.html", "Kafelkowanie"],
+  ["/services/electrical.html", "Elektryka"],
+  ["/services/plumbing.html", "Hydraulika"],
 ];
 const UPPER_CONTACT_CTA = "main section:not(.cta) .block-cta a";
 const CLOSING_CONTACT_CTA = "main section.cta .block-cta a";
@@ -258,7 +258,7 @@ const serviceIndexScenarios = [
           await openPage(page, HOME_PAGE);
           const [response] = await Promise.all([
             page.waitForNavigation({
-              url: "**/oferta/lazienki.html",
+              url: "**/services/bathrooms.html",
               ...NAVIGATION_WAIT,
             }),
             page.locator(titleLink("oferta-lazienki")).click(),

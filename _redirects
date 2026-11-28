@@ -1,46 +1,83 @@
 /index        /   301
 /index.html   /   301
 
-/polityka-prywatnosci          /polityka-prywatnosci.html       301
-/polityka-prywatnosci/         /polityka-prywatnosci.html       301
+/privacy-policy                /privacy-policy.html             301
+/privacy-policy/               /privacy-policy.html             301
 
-/regulamin                     /regulamin.html                  301
-/regulamin/                    /regulamin.html                  301
+/terms                         /terms.html                      301
+/terms/                        /terms.html                      301
 
 /cookies                       /cookies.html                    301
 /cookies/                      /cookies.html                    301
 
+# Legacy Polish legal-page URLs. The documents were renamed to English
+# filenames; these keep indexed and bookmarked URLs reaching them directly.
+/polityka-prywatnosci.html     /privacy-policy.html             301
+/polityka-prywatnosci          /privacy-policy.html             301
+/polityka-prywatnosci/         /privacy-policy.html             301
+
+/regulamin.html                /terms.html                      301
+/regulamin                     /terms.html                      301
+/regulamin/                    /terms.html                      301
+
 # Legacy legal-page locations. The three documents moved from /doc/ to the
 # site root; these keep indexed and bookmarked /doc/ URLs reaching them.
-/doc/polityka-prywatnosci.html /polityka-prywatnosci.html       301
-/doc/polityka-prywatnosci      /polityka-prywatnosci.html       301
-/doc/polityka-prywatnosci/     /polityka-prywatnosci.html       301
+/doc/polityka-prywatnosci.html /privacy-policy.html             301
+/doc/polityka-prywatnosci      /privacy-policy.html             301
+/doc/polityka-prywatnosci/     /privacy-policy.html             301
 
-/doc/regulamin.html            /regulamin.html                  301
-/doc/regulamin                 /regulamin.html                  301
-/doc/regulamin/                /regulamin.html                  301
+/doc/regulamin.html            /terms.html                      301
+/doc/regulamin                 /terms.html                      301
+/doc/regulamin/                /terms.html                      301
 
 /doc/cookies.html              /cookies.html                    301
 /doc/cookies                   /cookies.html                    301
 /doc/cookies/                  /cookies.html                    301
 
-/oferta/malowanie              /oferta/malowanie.html           301
-/oferta/malowanie/             /oferta/malowanie.html           301
+/services/painting             /services/painting.html          301
+/services/painting/            /services/painting.html          301
 
-/oferta/lazienki               /oferta/lazienki.html            301
-/oferta/lazienki/              /oferta/lazienki.html            301
+/services/bathrooms            /services/bathrooms.html         301
+/services/bathrooms/           /services/bathrooms.html         301
 
-/oferta/kafelkowanie           /oferta/kafelkowanie.html        301
-/oferta/kafelkowanie/          /oferta/kafelkowanie.html        301
+/services/tiling               /services/tiling.html            301
+/services/tiling/              /services/tiling.html            301
 
-/oferta/hydraulika             /oferta/hydraulika.html          301
-/oferta/hydraulika/            /oferta/hydraulika.html          301
+/services/plumbing             /services/plumbing.html          301
+/services/plumbing/            /services/plumbing.html          301
 
-/oferta/elektryka              /oferta/elektryka.html           301
-/oferta/elektryka/             /oferta/elektryka.html           301
+/services/electrical           /services/electrical.html        301
+/services/electrical/          /services/electrical.html        301
 
-/oferta/remonty                /oferta/remonty.html             301
-/oferta/remonty/               /oferta/remonty.html             301
+/services/renovations          /services/renovations.html       301
+/services/renovations/         /services/renovations.html       301
+
+# Legacy Polish service URLs. The oferta/ directory was renamed to services/
+# with English filenames; these keep indexed and bookmarked URLs reaching the
+# new pages directly.
+/oferta/malowanie.html         /services/painting.html          301
+/oferta/malowanie              /services/painting.html          301
+/oferta/malowanie/             /services/painting.html          301
+
+/oferta/lazienki.html          /services/bathrooms.html         301
+/oferta/lazienki               /services/bathrooms.html         301
+/oferta/lazienki/              /services/bathrooms.html         301
+
+/oferta/kafelkowanie.html      /services/tiling.html            301
+/oferta/kafelkowanie           /services/tiling.html            301
+/oferta/kafelkowanie/          /services/tiling.html            301
+
+/oferta/hydraulika.html        /services/plumbing.html          301
+/oferta/hydraulika             /services/plumbing.html          301
+/oferta/hydraulika/            /services/plumbing.html          301
+
+/oferta/elektryka.html         /services/electrical.html        301
+/oferta/elektryka              /services/electrical.html        301
+/oferta/elektryka/             /services/electrical.html        301
+
+/oferta/remonty.html           /services/renovations.html       301
+/oferta/remonty                /services/renovations.html       301
+/oferta/remonty/               /services/renovations.html       301
 
 /thank-you                    /thank-you.html                   301
 /thank-you/                   /thank-you.html                   301

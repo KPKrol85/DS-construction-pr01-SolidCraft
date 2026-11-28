@@ -4,7 +4,7 @@
 
 ### Przegląd projektu
 
-SolidCraft to statyczny, wielostronicowy serwis WWW firmy remontowo-budowlanej, zbudowany w oparciu o HTML, CSS i JavaScript, bez frameworka frontendowego. Repozytorium zawiera stronę główną, sześć podstron usług w `oferta/`, trzy strony dokumentów w katalogu głównym (`regulamin.html`, `polityka-prywatnosci.html`, `cookies.html`) oraz strony `thank-you.html`, `404.html` i `offline.html`. Językiem interfejsu jest polski (`lang="pl"`).
+SolidCraft to statyczny, wielostronicowy serwis WWW firmy remontowo-budowlanej, zbudowany w oparciu o HTML, CSS i JavaScript, bez frameworka frontendowego. Repozytorium zawiera stronę główną, sześć podstron usług w `services/`, trzy strony dokumentów w katalogu głównym (`terms.html`, `privacy-policy.html`, `cookies.html`) oraz strony `thank-you.html`, `404.html` i `offline.html`. Językiem interfejsu jest polski (`lang="pl"`).
 
 Serwis ma charakter demonstracyjny i jest tak oznaczony w treści: modal na pierwszej wizycie wskazuje KP_Code Digital Studio jako autora przykładowej realizacji, a sekcje z logotypami klientów i opiniami są opisane jako przykładowe. Repozytorium nie zawiera backendu ani bazy danych; warstwa serwerowa ogranicza się do konfiguracji hostingu statycznego.
 
@@ -64,8 +64,8 @@ Adres skonfigurowany jako `homepage` w `package.json` oraz jako adres kanoniczny
 DS-construction-pr01-SolidCraft/
 ├── index.html                   # strona główna
 ├── 404.html, offline.html, thank-you.html
-├── regulamin.html, polityka-prywatnosci.html, cookies.html   # strony dokumentów
-├── oferta/                      # 6 podstron usług
+├── terms.html, privacy-policy.html, cookies.html   # strony dokumentów
+├── services/                    # 6 podstron usług
 ├── partials/                    # wspólne fragmenty layoutu (źródło nagłówka i stopki)
 ├── css/                         # style.css i moduły w css/modules/
 ├── js/                          # script.js, theme-init.js, sw-register.js i moduły w js/modules/
@@ -129,7 +129,7 @@ netlify deploy --prod --dir=dist
 Repozytorium zawiera konfigurację wdrożenia na Netlify:
 
 - `netlify.toml` — komenda build `npm run build:dist`, katalog publikacji `dist`.
-- `_redirects` — przekierowania 301 dla adresów bez rozszerzenia `.html` i ze slashem końcowym oraz reguła 404 na `/404.html`.
+- `_redirects` — przekierowania 301 dla adresów bez rozszerzenia `.html` i ze slashem końcowym, przekierowania 301 z dawnych polskich adresów (`oferta/`, `regulamin`, `polityka-prywatnosci`, `/doc/`) do nowych ścieżek oraz reguła 404 na `/404.html`.
 - `_headers` — nagłówki `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` i `X-Robots-Tag`.
 - Formularz kontaktowy jest przygotowany pod Netlify Forms (atrybuty `netlify`, `netlify-honeypot="bot-field"` oraz ukryte pole `form-name`). Repozytorium nie zawiera własnej implementacji obsługi zgłoszeń.
 
@@ -210,7 +210,7 @@ Projekt nie jest oprogramowaniem open source. Wykorzystanie komercyjne, redystry
 
 ### Project Overview
 
-SolidCraft is a static, multi-page website for a construction and renovation company, built with HTML, CSS, and JavaScript, without a frontend framework. The repository contains the home page, six service subpages in `oferta/`, three legal pages at the repository root (`regulamin.html`, `polityka-prywatnosci.html`, `cookies.html`), and the `thank-you.html`, `404.html`, and `offline.html` pages. The interface language is Polish (`lang="pl"`).
+SolidCraft is a static, multi-page website for a construction and renovation company, built with HTML, CSS, and JavaScript, without a frontend framework. The repository contains the home page, six service subpages in `services/`, three legal pages at the repository root (`terms.html`, `privacy-policy.html`, `cookies.html`), and the `thank-you.html`, `404.html`, and `offline.html` pages. The interface language is Polish (`lang="pl"`).
 
 The site is demonstrational and labeled as such in its content: a first-visit modal credits KP_Code Digital Studio as the author of this sample implementation, and the client-logo and testimonial sections are marked as examples. The repository contains no backend and no database; the server-side layer is limited to static hosting configuration.
 
@@ -270,8 +270,8 @@ The address configured as `homepage` in `package.json` and as the canonical URL 
 DS-construction-pr01-SolidCraft/
 ├── index.html                   # home page
 ├── 404.html, offline.html, thank-you.html
-├── regulamin.html, polityka-prywatnosci.html, cookies.html   # legal pages
-├── oferta/                      # 6 service subpages
+├── terms.html, privacy-policy.html, cookies.html   # legal pages
+├── services/                    # 6 service subpages
 ├── partials/                    # shared layout fragments (header and footer source)
 ├── css/                         # style.css and modules in css/modules/
 ├── js/                          # script.js, theme-init.js, sw-register.js and modules in js/modules/
@@ -335,7 +335,7 @@ netlify deploy --prod --dir=dist
 The repository includes Netlify deployment configuration:
 
 - `netlify.toml` — build command `npm run build:dist`, publish directory `dist`.
-- `_redirects` — 301 redirects for extensionless and trailing-slash paths, plus a 404 rule pointing to `/404.html`.
+- `_redirects` — 301 redirects for extensionless and trailing-slash paths, 301 redirects from the legacy Polish URLs (`oferta/`, `regulamin`, `polityka-prywatnosci`, `/doc/`) to the new paths, plus a 404 rule pointing to `/404.html`.
 - `_headers` — `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and `X-Robots-Tag` headers.
 - The contact form is marked up for Netlify Forms (`netlify`, `netlify-honeypot="bot-field"` attributes and a hidden `form-name` field). The repository contains no custom submission handling implementation.
 

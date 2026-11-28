@@ -1,6 +1,6 @@
 {
   "distDir": "dist",
-  "urls": ["/", "/oferta/remonty.html", "/polityka-prywatnosci.html"],
+  "urls": ["/", "/services/renovations.html", "/privacy-policy.html"],
   "numberOfRuns": 1,
   "reportDir": ".lighthouse-reports",
   "thresholds": {

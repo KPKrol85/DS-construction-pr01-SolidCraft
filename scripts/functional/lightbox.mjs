@@ -1,6 +1,6 @@
 /* Service-gallery lightbox scenarios.
 
-   oferta/lazienki.html is the representative gallery page the accessibility
+   services/bathrooms.html is the representative gallery page the accessibility
    gate has scanned since before O-05, and all six service pages share the
    generated gallery structure, so one page covers the contract.
 
@@ -26,19 +26,19 @@ import {
   withPage,
 } from "./harness.mjs";
 
-const GALLERY_PAGE = "/oferta/lazienki.html";
+const GALLERY_PAGE = "/services/bathrooms.html";
 const GALLERY_ITEM = ".gallery a.gallery-item";
 const DIALOG = ".lb-wrap";
 const INFO = `${DIALOG} .lb-info`;
 const ITEM_COUNT = 6;
 const NARROW_VIEWPORT = { width: 320, height: 568 };
 const SERVICE_PAGES = [
-  "/oferta/elektryka.html",
-  "/oferta/hydraulika.html",
-  "/oferta/kafelkowanie.html",
-  "/oferta/lazienki.html",
-  "/oferta/malowanie.html",
-  "/oferta/remonty.html",
+  "/services/electrical.html",
+  "/services/plumbing.html",
+  "/services/tiling.html",
+  "/services/bathrooms.html",
+  "/services/painting.html",
+  "/services/renovations.html",
 ];
 const GALLERY_HINT = "Wybierz zdjęcie, aby je powiększyć.";
 
@@ -146,7 +146,7 @@ const lightboxScenarios = [
           for (const [index, selector] of revealSelectors.entries()) {
             const step = `history return ${index + 1}`;
             await page.evaluate(() => delete window.qaPageShowPersisted);
-            await openPage(page, "/regulamin.html");
+            await openPage(page, "/terms.html");
             await page.goBack({ waitUntil: "commit", timeout: 5000 });
             assertEqual(
               page.url(),

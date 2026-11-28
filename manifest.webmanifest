@@ -60,7 +60,7 @@
       "name": "Dokumenty",
       "short_name": "Dokumenty",
       "description": "Zobacz regulamin i politykę prywatności",
-      "url": "/regulamin.html",
+      "url": "/terms.html",
       "icons": [
         {
           "src": "/assets/img/shortcuts/legal-64.png",

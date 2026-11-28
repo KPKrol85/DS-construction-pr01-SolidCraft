@@ -16,7 +16,7 @@ function initOfferPrefetch() {
   if (!canPrefetch()) return;
   const links = Array.from(
     document.querySelectorAll(
-      '.services-track h3 a[href^="oferta/"], #oferta .card h3 a[href^="oferta/"]',
+      '.services-track h3 a[href^="services/"], #oferta .card h3 a[href^="services/"]',
     ),
   );
   if (!links.length) return;

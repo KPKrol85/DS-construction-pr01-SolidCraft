@@ -14,22 +14,22 @@ const thresholds = {
 };
 
 // Required routes: the entry, error and form-confirmation pages plus every
-// maintained oferta/ service page and root-level legal page, so each shipped
+// maintained services/ service page and root-level legal page, so each shipped
 // page variant is scanned. A missing entry fails the run instead of silently
 // shrinking the gate.
 const basePages = [
   "/index.html",
   "/404.html",
   "/thank-you.html",
-  "/oferta/elektryka.html",
-  "/oferta/hydraulika.html",
-  "/oferta/kafelkowanie.html",
-  "/oferta/lazienki.html",
-  "/oferta/malowanie.html",
-  "/oferta/remonty.html",
+  "/services/electrical.html",
+  "/services/plumbing.html",
+  "/services/tiling.html",
+  "/services/bathrooms.html",
+  "/services/painting.html",
+  "/services/renovations.html",
   "/cookies.html",
-  "/polityka-prywatnosci.html",
-  "/regulamin.html",
+  "/privacy-policy.html",
+  "/terms.html",
 ];
 
 const optionalPages = ["/offline.html"];

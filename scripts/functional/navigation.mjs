@@ -17,12 +17,12 @@ import {
 } from "./harness.mjs";
 
 const SERVICE_LINKS = [
-  "oferta/lazienki.html",
-  "oferta/malowanie.html",
-  "oferta/kafelkowanie.html",
-  "oferta/elektryka.html",
-  "oferta/hydraulika.html",
-  "oferta/remonty.html",
+  "services/bathrooms.html",
+  "services/painting.html",
+  "services/tiling.html",
+  "services/electrical.html",
+  "services/plumbing.html",
+  "services/renovations.html",
 ];
 
 const NON_SERVICE_PAGES = [
@@ -30,13 +30,13 @@ const NON_SERVICE_PAGES = [
   "/404.html",
   "/offline.html",
   "/cookies.html",
-  "/polityka-prywatnosci.html",
-  "/regulamin.html",
+  "/privacy-policy.html",
+  "/terms.html",
   "/thank-you.html",
 ];
 
 const CURRENT_SERVICE = '#dd-oferta a[aria-current="page"]';
-const REPRESENTATIVE_SERVICE = "/oferta/kafelkowanie.html";
+const REPRESENTATIVE_SERVICE = "/services/tiling.html";
 
 async function assertBelowBreakpoint(page) {
   const isMobileLayout = await page.evaluate(
@@ -181,8 +181,8 @@ const navigationScenarios = [
 
           const samples = [
             ["/index.html", "#oferta [data-reveal]", "dark"],
-            ["/oferta/lazienki.html", "#galeria [data-reveal]", "light"],
-            ["/regulamin.html", "#tos h1", "light"],
+            ["/services/bathrooms.html", "#galeria [data-reveal]", "light"],
+            ["/terms.html", "#tos h1", "light"],
           ];
           for (const [i, [route, selector, theme]] of samples.entries()) {
             const response = await page.goto(route);
@@ -715,7 +715,7 @@ const navigationScenarios = [
           );
 
           /* Subpage top links still navigate to the home page natively. */
-          await openPage(page, "/oferta/lazienki.html");
+          await openPage(page, "/services/bathrooms.html");
           await page.locator(".nav-toggle").click();
           await Promise.all([
             page.waitForURL("**/index.html#top"),

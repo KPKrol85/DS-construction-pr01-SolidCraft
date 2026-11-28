@@ -10,12 +10,12 @@ Source-only record for the demonstrational imagery of the SolidCraft portfolio s
 
 ## AI-generated sources
 
-| Group       | Source files                          | Count | Use                                    |
-| ----------- | ------------------------------------- | ----: | -------------------------------------- |
-| `hero/`     | `hero.jpg`                            |     1 | Home page hero                         |
-| `services/` | `<service>.jpg`                       |     6 | Home page service cards                |
-| `gallery/`  | `<category>/<prefix>-01…06.jpg` (×6)  |    36 | Service page galleries under `oferta/` |
-| `og/`       | `og-1200x630.png`, `og-1200x1200.png` |     2 | Open Graph artwork                     |
+| Group       | Source files                          | Count | Use                                      |
+| ----------- | ------------------------------------- | ----: | ---------------------------------------- |
+| `hero/`     | `hero.jpg`                            |     1 | Home page hero                           |
+| `services/` | `<service>.jpg`                       |     6 | Home page service cards                  |
+| `gallery/`  | `<category>/<prefix>-01…06.jpg` (×6)  |    36 | Service page galleries under `services/` |
+| `og/`       | `og-1200x630.png`, `og-1200x1200.png` |     2 | Open Graph artwork                       |
 
 ## Non-generated sources
 
