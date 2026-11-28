@@ -1,159 +1,549 @@
+
 # Pipeline & Tooling Settings
 
-## Purpose
+This document is the canonical reference for the SolidCraft development environment, build pipeline, asset generation, quality assurance, continuous integration, and deployment contracts.
 
-This file is the canonical source of truth for the Solidcraft build/development pipeline and tooling behavior.
+## 1. Tooling & Runtime
 
-## Tooling Overview
+| Area | Tool / Configuration |
+| --- | --- |
+| Node.js | `>=22.19.0` |
+| Package manager | npm with `package-lock.json` |
+| Development server | Native Node.js — `scripts/dev-server.mjs` |
+| HTML composition | `scripts/utils/partials.js` |
+| CSS | PostCSS, postcss-import, postcss-preset-env, autoprefixer, cssnano |
+| JavaScript | esbuild — bundled, minified, ES2018, IIFE |
+| Images | Sharp — `scripts/images.js` |
+| Sitemap | `scripts/generate-sitemap.mjs` |
+| Service Worker | `scripts/generate-sw.js` |
+| Formatting | Prettier 3.3.3 |
+| Browser testing | Playwright, Chromium, axe-core |
+| Lighthouse | Lighthouse and chrome-launcher |
+| CI | GitHub Actions |
+| Hosting | Netlify |
 
-- Runtime baseline: Node.js `>=22.19.0`.
-- Local dev server: dependency-free native Node.js server (`scripts/dev-server.mjs`).
-- HTML composition: build-time partial renderer (`scripts/utils/partials.js`) expanding `partials/header.html` and `partials/footer.html` into every maintained page.
-- CSS pipeline: PostCSS (`postcss-import`, `postcss-preset-env`, `autoprefixer`, `cssnano`) via `postcss-cli`.
-- JS pipeline: `esbuild` (bundle + minify, target `es2018`, format `iife`).
-- Image pipeline: `sharp` via `scripts/images.js`.
-- Sitemap: `scripts/generate-sitemap.mjs`, invoked with `SITE_URL` supplied through `cross-env`.
-- Service Worker: `scripts/generate-sw.js`, which derives the production precache list and cache version from the finished `dist/` tree.
-- Formatting: Prettier 3.3.3 for `.html`, `.css`, `.js`, `.mjs`, `.json`, and `.md` files, subject to `.prettierignore`.
-- Lighthouse: `lighthouse` + `chrome-launcher`, run by `scripts/qa-lighthouse.mjs` via `lighthouse.config.json`.
-- Continuous integration: GitHub Actions, one workflow (`.github/workflows/ci.yml`).
+Dependency versions and npm scripts are defined in `package.json` and `package-lock.json`.
 
-## Scripts
+## 2. Development Environment
 
-- `start`: alias for `dev`.
-- `dev`: runs `scripts/dev-server.mjs`, which serves the project locally on `127.0.0.1:15500` by default (see "Development Server Environment" for a per-session port override), opens the server root in the browser, and answers every HTML request through the shared partial renderer so `partials/` edits are visible on refresh. Live reload is delivered over Server-Sent Events: a CSS change refreshes stylesheets in place, any other source change reloads the page.
-- `build:css`: builds `dist/css/style.min.css` and verifies no `@import` remains.
-- `build:js`: builds `dist/js/theme-init.min.js` and `dist/js/script.min.js` and verifies no `import`/`export` remains in either.
-- `build`: recreates `dist/`, renders every maintained HTML page with its `partials/` header and footer expanded, copies the optional runtime files and `assets/` (excluding `assets/img-src/`), and rewrites the HTML copies' references to minified assets; then runs `build:css` and `build:js` with their verification, `build:sitemap`, and finally `build:sw` to produce the complete deployment artifact. Required stages run once in sequence with `&&`, so any failure stops the build with a non-zero exit code.
-- `build:sitemap`: scans real HTML pages and generates `dist/sitemap.xml`.
-- `build:sw`: rewrites the marked manifest block in `sw.js` from the finished `dist/` tree and writes `dist/sw.js`.
-- `build:dist`: backward-compatible alias for `build`, producing the same complete `dist/` without repeating any stage.
-- `images:build`: generates production images from `assets/img-src` into `assets/img` and removes obsolete outputs; behavior and options are in "Image Pipeline".
-- `images:clean`: removes the generated outputs of the pipeline-owned image directories.
-- `check:links`: validates broken internal/external links and missing anchors across all HTML files.
-- `check:assets`: validates local asset references in HTML (`img/src`, `script/src`, `link[href]`, `source/srcset`, `img/srcset`).
-- `check:html`: runs `check:links` and `check:assets`.
-- `qa:a11y`: runs `scripts/qa-a11y.mjs`, an axe-core scan in headless Chromium over the required routes `index.html`, `404.html`, `thank-you.html`, the six `services/` service pages and the three root-level legal pages, plus `offline.html` when it exists. Every route is scanned in the light and dark themes, and the home page is scanned with the first-visit project modal open and again after dismissal. A missing required route fails the run.
-- `qa:functional`: runs `scripts/qa-functional.mjs`, a Playwright-driven functional regression pass in headless Chromium over the scenario groups in `scripts/functional/`: navigation (mobile drawer, Oferta submenu, current-service state, back-to-top link, home scroll spy), the service-gallery lightbox, the home service index and service-page quote links, the contact form (validation, anti-spam window, submission paths, `?usluga=` service prefill), the first-visit project notice, and the consent-gated footer map. Pages are served locally and nothing reaches the network. `--only=<substring>` limits the run to scenarios whose name contains the substring.
-- `qa:sw`: runs `scripts/qa-sw-lifecycle.mjs`, the Service Worker lifecycle and fetch-strategy suite, over the canonical root `sw.js`, evaluated as committed and with fixture manifests written into its `build:sw-manifest` block. Lifecycle-contract scenarios run in Node against stubbed worker globals; browser scenarios run in headless Chromium against an in-process fixture origin on an ephemeral loopback port. It needs no `dist/`, and nothing reaches the network or is written to disk. `--only=<substring>` limits the run to scenarios whose name contains the substring.
-- `qa:lighthouse`: runs `build:dist` and then `scripts/qa-lighthouse.mjs` against `lighthouse.config.json`, serving `dist/` on an ephemeral loopback port and failing when a category falls below its threshold. The config audits `/`, `/services/renovations.html` and `/privacy-policy.html` with thresholds of performance `0.6`, accessibility `0.85`, SEO `0.85` and best practices `0.75`. `qa:lhci` is retained as an alias.
-- `check:predeploy`: runs `check:html` and `qa:a11y` as the local pre-deploy gate.
-- `format`: applies Prettier writes.
-- `format:check`: validates formatting without writes.
-- `check:links`, `check:assets` and `qa:a11y` each render pages through `scripts/utils/partials.js` before inspecting them, so they validate the same document `dist/` ships.
+The dependency-free development server serves canonical source files and expands shared HTML partials on every HTML request.
 
-## Development Server Environment
+- Default address: `http://127.0.0.1:15500`.
+- Live reload: Server-Sent Events (SSE).
+- CSS changes refresh stylesheets without reloading the page.
+- Other source changes trigger a page reload.
+- The browser opens automatically unless explicitly disabled.
 
-- `DEV_SERVER_PORT`: optional decimal integer from `1` through `65535`, using digits only. When unset, the port is `15500`; the host is always `127.0.0.1`. An explicitly empty, malformed, zero, or out-of-range value fails before listening with a clear error and a non-zero exit code. An occupied port also fails non-zero and identifies the selected port; no random or incremented fallback is used.
-- `DEV_SERVER_NO_OPEN=1`: disables automatic browser launching, including during automated checks.
+### Environment variables
 
-Choose a different port for each parallel worktree session. For example, in PowerShell:
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `DEV_SERVER_PORT` | `15500` | Overrides the local server port. |
+| `DEV_SERVER_NO_OPEN` | Unset | Set to `1` to disable automatic browser opening. |
+
+`DEV_SERVER_PORT` accepts decimal integers from `1` to `65535`. Invalid, empty, or occupied ports fail with a non-zero exit code. No automatic port fallback is used.
+
+Use a separate port for each parallel worktree session.
+
+PowerShell:
 
 ```powershell
 $env:DEV_SERVER_PORT = "15501"
 npm run dev
 ```
 
-In a POSIX shell:
+POSIX shell:
 
 ```sh
 DEV_SERVER_PORT=15501 npm run dev
 ```
 
-## Source vs Generated Assets
+## 3. Available Commands
 
-- Source assets (editable, canonical, used directly by local development):
-  - `css/style.css` and `css/modules/**`
-  - `js/script.js` and `js/modules/**`
-  - `js/theme-init.js`
-  - `js/sw-register.js`
-  - `sw.js` (runtime logic only; the block between the `build:sw-manifest` markers is generated)
-  - `partials/header.html` and `partials/footer.html`
-  - `assets/img-src/**`
-- Generated assets (pipeline outputs):
-  - `dist/css/style.min.css`
-  - `dist/js/script.min.js`
-  - `dist/js/theme-init.min.js`
-  - `dist/**/*.html` (maintained pages with their `partials/` header and footer already expanded)
-  - `dist/sitemap.xml` (from `build:sitemap`)
-  - `dist/sw.js` (from `build:sw`)
-  - `assets/img/**` (from `images:build`)
-- Rule: modify source files only; minified CSS/JS are production-only artifacts, exist solely under `dist/`, and are generated by the production build. The maintained source tree contains no `.min.css` or `.min.js` files, and `.gitignore` blocks `/css/*.min.css` and `/js/*.min.js` so they cannot reappear beside their sources.
-- Shared layout markup has one source: `partials/header.html` and `partials/footer.html`. Maintained pages reference them with `<!-- @layout … -->` / `<!-- @include partials/… -->` directives; the expansion happens at build time, never in the browser. Edit the partial, not the rendered copy.
-- `dist/` is generated output: it is recreated from source by `npm run build` (`build:dist` remains an alias), is never maintained by hand, and is not tracked in Git. A clean checkout plus installed dependencies is enough to produce a complete `dist/`.
+### Development and build
 
-## Image Pipeline
+| npm script | Purpose |
+| --- | --- |
+| `start` | Alias for `dev`. |
+| `dev` | Starts the local development server. |
+| `build` | Generates the complete production artifact. |
+| `build:dist` | Backward-compatible alias for `build`. |
+| `build:css` | Generates and validates production CSS. |
+| `build:js` | Generates and validates production JavaScript. |
+| `build:sitemap` | Generates the production sitemap. |
+| `build:sw` | Generates the production Service Worker. |
 
-- `scripts/images.js` maps each source group in `assets/img-src/` to the output directory of the same name in `assets/img/`: `hero/`, `services/`, `gallery/`, `og/`, and `screenshots/`. These five output directories are owned by the pipeline; `favicon/`, `logo/`, `partners-logos/`, and `shortcuts/` are hand-maintained and never touched.
-- `hero/` uses `HERO_SIZES` (`<name>-<w>-<h>`). `services/` uses `SERVICE_SIZES` and `gallery/` uses `GALLERY_SIZES` (both `<name>-<w>x<h>`). All three groups generate AVIF, WebP, and JPG.
-- `og/` and `screenshots/` produce one output per master with the source basename, dimensions, and format. PNG is preferred for these masters. The pipeline accepts `.jpg`, `.jpeg`, and `.png` inputs and ignores other files such as `.gitkeep`.
-- Hero sources also produce the `HERO_PORTRAIT_CROP` art-directed variant (`<name>-portrait-<w>-<h>`, 4:5, 480–1440 px wide) for portrait viewports: the largest 4:5 region of the same source at full height, centered horizontally on `focusX` and clamped to the frame. It is derived on every run, so the master remains the only hero source.
-- A source keeps its subdirectory below its group. Gallery masters use one directory per service — `bathrooms/` (`bathr-0N`, `services/bathrooms.html`), `electrical/` (`elec-0N`, `services/electrical.html`), `painting/` (`paint-0N`, `services/painting.html`), `plumbing/` (`plum-0N`, `services/plumbing.html`), `renovations/` (`reno-0N`, `services/renovations.html`), and `tiling/` (`tiling-0N`, `services/tiling.html`) — and produce `assets/img/gallery/<category>/<name>-<w>x<h>.<ext>`.
-- Every run plans all outputs before writing. A case-insensitive output path collision, such as `x.jpg` and `x.png` in a multi-format group, fails the run before any writes. All writes and deletions stay inside the owned directory.
-- `images:build` creates missing outputs and skips existing ones, then deletes every file in the owned directories that the current sources would not produce, together with emptied subdirectories. A group whose source directory is missing is skipped and its outputs are left alone. `images:clean` empties the owned directories.
-- Options, passed after `--` through npm (`npm run images:build -- --only=gallery`): `--only=<group>[,<group>]` limits a build, clean, or dry run to the named groups; `--force` (build only) re-encodes the existing outputs of the selected groups; `--dry-run` writes and deletes nothing, lists obsolete outputs, and counts outputs to write; `--verbose` lists per-file actions.
-- After adding, removing, or renaming a source, run `images:build`. After replacing a source under the same name, use `npm run images:build -- --only=<group> --force` to update its existing outputs. Review the planned changes with `--dry-run` first. Forced re-encoding of unchanged sources is byte-identical with the locked `sharp` version.
-- Generated outputs carry no EXIF or XMP metadata. `assets/img-src/PROVENANCE.md` is the image provenance record and is not published, because `build` excludes `assets/img-src/`.
-- The production Service Worker fetches same-origin runtime images outside the precache network-first with `cache: "no-cache"`. This revalidates even a fresh browser HTTP-cache entry, so a replacement at the same URL can reach returning visitors at the existing `CACHE_VERSION`. Successful responses are returned and written to Cache Storage under the original request. Non-OK HTTP responses pass through and preserve any cached image. If the network request rejects, the worker serves the matching cached image or propagates the failure on a cache miss.
+### Image processing
 
-## QA / Validation
+| npm script | Purpose |
+| --- | --- |
+| `images:build` | Generates image variants and removes obsolete outputs. |
+| `images:clean` | Removes outputs from pipeline-owned image directories. |
 
-- CSS validation is embedded in `build:css` through `scripts/verify-css-build.js`.
-- JS validation is embedded in `build:js` through `scripts/verify-js-build.js`.
-- `build` stages `dist/` first and then generates the minified assets into it through `build:css` and `build:js`; the verification scripts fail the build if a production asset is missing (`dist/css/style.min.css`, `dist/js/script.min.js`, `dist/js/theme-init.min.js`).
-- Service Worker generation is self-verifying: `scripts/generate-sw.js` fails the build when a precache rule matches nothing (which is what running it before `build` looks like), when `sw.js` does not carry exactly one `build:sw-manifest:start` / `build:sw-manifest:end` pair, or when a derived entry is duplicated, out of sorted order, not a site-root web path, or does not resolve to a file in `dist/`.
-- Partial rendering is itself a gate: `scripts/utils/partials.js` throws on a missing partial, an undeclared `{{variable}}`, a malformed or duplicated `@layout`, an `@include` escaping `partials/`, an include cycle, or any directive or `{{token}}` surviving rendering. Every caller — `build` (including its `build:dist` alias), `check:links`, `check:assets`, `qa:a11y`, `dev` — fails loudly instead of emitting an incomplete page.
-- `format:check` is the formatting gate.
-- A11y validation: `npm run qa:a11y` fails on `serious`/`critical` axe impacts, while `minor`/`moderate` are reported only.
-- Service Worker validation: `npm run qa:sw` checks that the `install` and `activate` promises passed to `event.waitUntil()` cover the precache with `skipWaiting()` and the cache cleanup with `clients.claim()`, that the committed development manifest opens no cache, still calls `skipWaiting()` and `clients.claim()`, and clears every `solidcraft-v` cache, and that an activated worker precaches, deletes only superseded `solidcraft-v` caches, and takes over an open client. The fetch-strategy scenarios cover network-first navigation with the `ignoreSearch` and `/offline.html` fallbacks, cache-first precached assets including images, non-OK response handling, and non-GET requests bypassing the worker.
-- The runtime-image regression verifies conditional HTTP revalidation of a fresh entry, replacement of the cached image at the same URL and cache version, and offline reuse after an HTTP error. It checks response and Cache Storage content, origin requests, and transport failure for uncached images.
-- `qa:sw` tests the canonical `sw.js` runtime logic with its committed development manifest and fixture manifests; it does not validate the generated `dist/sw.js` or the deployed site. The production manifest is checked separately by `scripts/generate-sw.js` during `build:sw`.
-- Run local pre-deploy regressions with `npm run check:predeploy`.
-- `check:predeploy`, `qa:functional` and `qa:sw` also run automatically in CI; the contract is in "Continuous Integration" below.
+### Quality assurance
 
-## Continuous Integration
+| npm script | Purpose |
+| --- | --- |
+| `check:links` | Checks internal and external links and anchors. |
+| `check:assets` | Validates local HTML asset references. |
+| `check:html` | Runs link and asset validation. |
+| `check:predeploy` | Runs `check:html` and `qa:a11y`. |
+| `qa:a11y` | Runs axe-core accessibility checks. |
+| `qa:functional` | Runs functional Playwright regression tests. |
+| `qa:sw` | Runs Service Worker lifecycle and fetch-strategy tests. |
+| `qa:lighthouse` | Builds and audits the production artifact. |
+| `qa:lhci` | Alias for `qa:lighthouse`. |
 
-- One workflow: `.github/workflows/ci.yml`, workflow name `CI`, one job `quality-gate`. GitHub reports the status check as `CI / quality-gate`. Both names are part of the contract — branch protection selects a check by name, so renaming either silently detaches a required check.
-- Triggers: `push` to `main`, `pull_request` targeting `main`, and `workflow_dispatch`. Development branches are not built on every push: a pull request validates a branch before merge, and `main` is validated independently of it.
-- Runner: one `ubuntu-24.04`. No OS matrix, no Node matrix, no browser matrix.
-- Node: `24` LTS, pinned in the workflow only, tracking the current Active LTS line. `engines` is `">=22.19.0"`, the floor required by the Lighthouse QA tooling; the repository pins no version elsewhere (no `.nvmrc`, and `netlify.toml` sets no `NODE_VERSION`).
-- Actions: `actions/checkout@v7` and `actions/setup-node@v7` only. `setup-node` supplies the npm cache, keyed on `package-lock.json`. No third-party action is used.
-- Permissions: `contents: read`. No secret is read, nothing is written back to the repository, no release is created, and nothing is deployed — deployment stays with Netlify.
-- Step order: `npm ci` → `npm run build:dist` → `npx playwright install --with-deps chromium` → `npm run check:predeploy` → `npm run qa:functional` → `npm run qa:sw`. The build precedes the browser install because it needs no browser, so a broken build fails the job before the Chromium download is paid for.
-- Dependencies are installed deterministically with `npm ci` from `package-lock.json`. `npm install`, `npm update` and any other dependency mutation are not used.
-- Browsers: Chromium only, installed explicitly. The `playwright` package ships no install script, so `npm ci` downloads no browser on its own; Chromium is the only browser `qa:a11y`, `qa:functional` and `qa:sw` launch, so Firefox and WebKit are never installed. The one Chromium install serves all three suites.
-- The workflow invokes existing npm scripts and never reproduces their internals in YAML. `check:predeploy`, `qa:functional` and `qa:sw` are separate steps so a failed run identifies which gate broke, and `check:predeploy` is not widened to absorb either browser suite.
-- Concurrency: group `${{ github.workflow }}-${{ github.ref }}` with `cancel-in-progress: true`. Groups are already repository-scoped, and `refs/heads/main` and each `refs/pull/<n>/merge` are distinct, so a newer run cancels only the same ref's obsolete run and independent branches and pull requests never cancel each other.
-- Timeout: `timeout-minutes: 15`. No step uses `continue-on-error`, so the first non-zero exit code fails the run.
-- Deliberately absent from CI: `qa:lighthouse` and Lighthouse, `format:check`, Netlify deployment, artifact upload, coverage services, dependency-update automation, and any OS, Node or browser matrix.
-- Making `CI / quality-gate` a required status check is a GitHub branch-protection setting rather than a repository file. It is performed by the maintainer and is not part of any npm script.
+### Formatting
 
-## Deployment Notes
+| npm script | Purpose |
+| --- | --- |
+| `format` | Applies Prettier formatting. |
+| `format:check` | Checks formatting without modifying files. |
 
-- Deployment artifact is `dist/`, produced by the canonical `npm run build`; `npm run build:dist` delegates to it for compatibility with Netlify and CI. For manual production deployment, run `npm run build` followed by `netlify deploy --prod --dir=dist`.
-- The asset build is part of the complete build: `build` runs `build:css` and `build:js` after staging `dist/`, so `dist/css/style.min.css`, `dist/js/script.min.js` and `dist/js/theme-init.min.js` are generated from the current sources on every deploy. No minified asset is ever committed.
-- Sitemap generation is part of the complete build (`npm run build`) via `npm run build:sitemap`.
-- `scripts/generate-sitemap.mjs` requires `SITE_URL` and exits non-zero if it is missing. The `build:sitemap` script supplies it through `cross-env` (`SITE_URL=https://ds-construction-pr01-solidcraft.netlify.app`), so no caller has to set it; overriding the variable is only needed for a different origin.
-- `build:sitemap` includes real `.html` pages discovered from source and excludes non-indexable pages by default: `404.html`, `offline.html`, `thank-you.html`. Traversal skips `.git`, `.claude`, `.codex`, `node_modules`, `dist`, `build` and `partials`.
-- `build` renders all maintained HTML files through `scripts/utils/partials.js` and copies selected optional files when present (`_headers`, `_redirects`, `netlify.toml`, `robots.txt`, `manifest.webmanifest`, `js/sw-register.js`) plus `assets/` with `assets/img-src/` excluded. Traversal skips the same local directories as the sitemap scan (`.git`, `.claude`, `.codex`, `node_modules`, `dist`, `partials`).
-- During `dist` build, HTML references are rewritten from source assets to minified assets. Public asset URLs are unchanged (`/css/style.min.css`, `/js/script.min.js`, `/js/theme-init.min.js`), so the precache contract, CSP and deployment model stay stable.
-- Build order is deterministic and production-safe: clear `dist/` → render pages with their shared partials and copy static content → rewrite HTML references → generate production CSS/JS into `dist/` → generate `dist/sitemap.xml` → generate `dist/sw.js`. Nothing after the asset build touches `dist/` wholesale, so generated assets are never deleted by a later step. `build:sw` is last because it reads and fingerprints the files it precaches.
-- The sitemap has exactly one producer: `scripts/generate-sitemap.mjs`, writing `dist/sitemap.xml` in the `build:sitemap` step. No `sitemap.xml` is tracked at the repository root and `build-dist.js` stages none, so no hand-maintained file can drift from or be silently overwritten by the published one. `robots.txt` keeps advertising the public `/sitemap.xml`, which the generated file serves.
-- The production Service Worker has exactly one producer: `scripts/generate-sw.js`, writing `dist/sw.js` in the `build:sw` step. `build-dist.js` stages no `sw.js`, so nothing is copied for that step to overwrite. The root `sw.js` remains canonical for runtime logic; its `CACHE_VERSION` and `ASSETS` live between the `build:sw-manifest` markers and are owned by the build. In the source tree they are `"dev"` and `[]`, so the worker installs against the development server instead of requesting production-only minified assets that do not exist there; the deployed values are derived from `dist/`. The precache set is the app shell — every rendered page plus `/`, `manifest.webmanifest`, `dist/css/*.css`, `dist/js/*.js`, `dist/assets/fonts/*.woff2` and `dist/assets/img/favicon/*` — and everything else in `dist/` stays runtime-cached. `CACHE_VERSION` is a SHA-256 fingerprint over each precached URL paired with the SHA-256 of its bytes, truncated to 16 hex characters: no timestamp, random value or absolute path enters it, equal output yields an equal version, and any change to a precached file changes it. Cache ownership is unchanged: activation deletes only keys prefixed `solidcraft-v`.
+Run scripts using `npm run <script>`.
 
-## Repository Hygiene
+## 4. Source & Generated Assets
 
-- `.gitignore` keeps generated and local output out of Git: `node_modules/`, `/dist/`, the minified artifacts `/css/*.min.css` and `/js/*.min.js`, report output (`/test-results/`, `/playwright-report/`, `/.lighthouse-reports/`), the local agent worktree directories `.claude/` and `.codex/`, `.netlify/`, environment files, logs, editor directories and OS files. `assets/` and `package-lock.json` are intentionally tracked.
-- `.gitattributes` declares one line-ending convention for tracked text files — `* text=auto eol=lf` — so line endings never appear as a diff. The binary extensions present in the project (`.avif`, `.ico`, `.jpg`, `.png`, `.webp`, `.woff2`) are marked `binary` so normalisation can never rewrite them; `.svg` stays under the text rule because it is XML.
-- The tracked working tree is already normalised to that convention, so no renormalisation step is pending: `git ls-files --eol` reports `i/lf w/lf` for every tracked text file, no entry is `crlf` or `mixed`, and `git add --renormalize .` produces no change. Renormalisation would only become relevant again if `.gitattributes` itself changed; it is a Git operation performed by the maintainer and is not part of any npm script.
-- `.prettierignore` excludes `partials/` (Prettier cannot parse the `{{token}}` / `{{#if}}` template syntax), `dist/`, and any `*.min.css` / `*.min.js`.
+### Source ownership
 
-## Logging Hygiene (tooling scripts)
+| Canonical source | Generated output |
+| --- | --- |
+| Maintained HTML pages and `partials/` | `dist/**/*.html` |
+| `css/style.css`, `css/modules/**` | `dist/css/style.min.css` |
+| `js/script.js`, `js/modules/**` | `dist/js/script.min.js` |
+| `js/theme-init.js` | `dist/js/theme-init.min.js` |
+| `js/sw-register.js` | Copied into `dist/js/` |
+| Maintained HTML routes | `dist/sitemap.xml` |
+| Root `sw.js` and production files | `dist/sw.js` |
+| `assets/img-src/**` | Pipeline-owned directories in `assets/img/` |
 
-- Tooling scripts use `scripts/utils/logger.js`.
-- Default output is concise (summary/errors).
-- Verbose logs are opt-in via `--verbose` or `VERBOSE=1`.
+### Source rules
 
-## Single Source of Truth
+- Modify canonical source files only.
+- Never edit generated `dist/` files or minified bundles manually.
+- Shared markup belongs in `partials/` and is expanded through `@layout` and `@include` directives before delivery.
+- HTML partial rendering is performed by the development server and build tooling, never by the browser.
+- Generated image variants must be maintained through the image pipeline.
+- `dist/` is recreated by the production build and is not tracked in Git.
+- Minified CSS and JavaScript exist exclusively in `dist/`.
 
-Pipeline, tooling, QA and CI documentation lives only in `settings.md`. `README.md` keeps only the essential entry commands and links here; keep pipeline notes out of separate docs to avoid drift.
+## 5. Production Build Pipeline
+
+The canonical production command is:
+
+```sh
+npm run build
+```
+
+### Build sequence
+
+1. Recreate `dist/`.
+2. Discover maintained HTML pages and expand shared partials.
+3. Copy runtime configuration and public assets.
+4. Rewrite HTML references to production bundles.
+5. Generate and validate minified CSS.
+6. Generate and validate minified JavaScript.
+7. Generate the sitemap.
+8. Generate and validate the production Service Worker.
+
+Each stage runs once through an `&&` command sequence. A failed stage stops the build with a non-zero exit code.
+
+Service Worker generation runs last because its precache manifest and cache fingerprint depend on the completed production artifact.
+
+### HTML discovery and staging
+
+- Source discovery uses `scripts/utils/html-discovery.js`.
+- Development, generated output, tooling-report, and partial directories are excluded from source discovery.
+- Runtime staging includes `_headers`, `_redirects`, `netlify.toml`, `robots.txt`, `manifest.webmanifest`, `js/sw-register.js`, and `assets/`.
+- `assets/img-src/` is excluded from production output.
+- The build stages neither a pre-existing sitemap nor a pre-existing production Service Worker.
+
+### Production bundles
+
+| Asset | Public URL |
+| --- | --- |
+| Main stylesheet | `/css/style.min.css` |
+| Application script | `/js/script.min.js` |
+| Theme initialization | `/js/theme-init.min.js` |
+
+CSS and JavaScript validation is integrated into their respective build commands. Missing bundles, unresolved CSS imports, or remaining JavaScript module syntax fail the build.
+
+### Sitemap
+
+- Generator: `scripts/generate-sitemap.mjs`.
+- Output: `dist/sitemap.xml`.
+- `SITE_URL` is supplied by the npm script through `cross-env`.
+- Production origin: `https://ds-construction-pr01-solidcraft.netlify.app`.
+- All maintained HTML pages are included except `404.html`, `offline.html`, and `thank-you.html`.
+- `index.html` is represented by the root URL.
+- `robots.txt` references the public `/sitemap.xml`.
+
+The sitemap is generated from source discovery and must not be maintained manually.
+
+## 6. Image Pipeline
+
+The image pipeline uses `scripts/images.js` to generate production variants from canonical image masters.
+
+- Source directory: `assets/img-src/`.
+- Output directory: `assets/img/`.
+- Supported inputs: `.jpg`, `.jpeg`, `.png`.
+- Other files are ignored.
+
+### Pipeline-owned groups
+
+| Group | Output formats | Naming convention |
+| --- | --- | --- |
+| `hero/` | AVIF, WebP, JPG | `<name>-<w>-<h>` |
+| `services/` | AVIF, WebP, JPG | `<name>-<w>x<h>` |
+| `gallery/` | AVIF, WebP, JPG | `<name>-<w>x<h>` |
+| `og/` | Source format | Original basename |
+| `screenshots/` | Source format | Original basename |
+
+Responsive dimensions are defined by `HERO_SIZES`, `SERVICE_SIZES`, and `GALLERY_SIZES` in the pipeline.
+
+Open Graph artwork and PWA screenshots produce one output per master, preserving its basename, dimensions, and format. PNG is preferred for these groups.
+
+The directories `favicon/`, `logo/`, `partners-logos/`, and `shortcuts/` are maintained manually and are never modified by the pipeline.
+
+### Hero variants
+
+Hero masters also produce art-directed portrait variants using `HERO_PORTRAIT_CROP`:
+
+- Aspect ratio: 4:5.
+- Width range: 480–1440 px.
+- Naming: `<name>-portrait-<w>-<h>`.
+- Crop positioning uses `focusX`, constrained to the source frame.
+
+Portrait variants are derived from the same master. No separate portrait source is required.
+
+### Gallery organization
+
+Source subdirectories are preserved in generated output.
+
+| Gallery directory | Filename prefix | Service page |
+| --- | --- | --- |
+| `bathrooms/` | `bathr-0N` | `services/bathrooms.html` |
+| `electrical/` | `elec-0N` | `services/electrical.html` |
+| `painting/` | `paint-0N` | `services/painting.html` |
+| `plumbing/` | `plum-0N` | `services/plumbing.html` |
+| `renovations/` | `reno-0N` | `services/renovations.html` |
+| `tiling/` | `tiling-0N` | `services/tiling.html` |
+
+Gallery output follows:
+
+`assets/img/gallery/<category>/<name>-<w>x<h>.<ext>`
+
+### Pipeline options
+
+| Option | Behavior |
+| --- | --- |
+| `--only=<group>[,<group>]` | Restricts processing to selected groups. |
+| `--force` | Re-encodes existing outputs; build only. |
+| `--dry-run` | Reports planned writes and deletions without modifying files. |
+| `--verbose` | Reports individual file operations. |
+
+Preview planned changes:
+
+```sh
+npm run images:build -- --only=gallery --dry-run
+```
+
+Generate missing outputs and remove obsolete variants:
+
+```sh
+npm run images:build
+```
+
+Regenerate outputs after replacing a master under the same filename:
+
+```sh
+npm run images:build -- --only=gallery --force
+```
+
+### Generation safeguards
+
+- All outputs are planned before writing.
+- Case-insensitive output collisions fail before any writes.
+- Existing outputs are skipped unless `--force` is provided.
+- Obsolete outputs and empty subdirectories are removed only within pipeline-owned directories.
+- Groups with missing source directories are skipped without deleting their existing outputs.
+- `images:clean` empties only pipeline-owned directories.
+- Unchanged masters produce byte-identical forced outputs with the locked Sharp version.
+- Generated outputs contain no EXIF or XMP metadata.
+
+Image provenance is documented in [PROVENANCE.md](../assets/img-src/PROVENANCE.md), which remains excluded from production output.
+
+## 7. Service Worker & PWA
+
+### Development and production contract
+
+| Property | Development | Production |
+| --- | --- | --- |
+| Worker source | Root `sw.js` | Generated `dist/sw.js` |
+| `CACHE_VERSION` | `dev` | Content-derived fingerprint |
+| `ASSETS` | Empty array | Generated precache URLs |
+| Precache | Disabled | Application shell |
+| Manifest ownership | Source placeholder | Production generator |
+
+The root `sw.js` is the canonical runtime implementation. The block between the `build:sw-manifest` markers is owned by the production generator.
+
+The generator writes `dist/sw.js` without modifying the canonical worker.
+
+### Production precache
+
+The application shell includes:
+
+- All rendered HTML pages and the root URL.
+- `manifest.webmanifest`.
+- Production CSS and JavaScript.
+- Local WOFF2 fonts.
+- Application favicon and installation icons.
+
+Other public assets remain outside the precache and are handled at runtime.
+
+The cache version is derived from a SHA-256 fingerprint of the precached URLs and their file contents, truncated to 16 hexadecimal characters.
+
+Identical precache inputs produce identical cache versions. Timestamps, random values, and absolute filesystem paths are excluded from fingerprint generation.
+
+### Runtime caching
+
+| Request type | Strategy |
+| --- | --- |
+| Same-origin navigation | Network-first with cached navigation and offline fallback. |
+| Precached static assets | Cache-first. |
+| Runtime images outside precache | Network-first with HTTP revalidation. |
+| Other eligible static assets | Existing runtime cache strategy. |
+| Cross-origin or non-GET requests | Bypass the worker. |
+
+Runtime images use `cache: "no-cache"` to revalidate existing HTTP-cache entries.
+
+- Successful responses update Cache Storage under the original request.
+- Non-OK HTTP responses pass through without replacing the cached image.
+- Transport failures use the matching cached image when available.
+- Transport failures without a cached image propagate the failure.
+
+Activation removes only superseded caches belonging to the `solidcraft-v` namespace.
+
+In development, the empty precache manifest opens no cache and activation clears existing SolidCraft production caches.
+
+### PWA delivery
+
+The manifest and Service Worker use site-root URLs. Production hosting must therefore serve the application from the domain root.
+
+Manifest icons, shortcuts, and screenshots must reference existing public assets.
+
+The production Service Worker and sitemap are generated exclusively through the build pipeline.
+
+## 8. Quality Assurance
+
+### Build validation
+
+| Component | Verification |
+| --- | --- |
+| CSS | `scripts/verify-css-build.js` |
+| JavaScript | `scripts/verify-js-build.js` |
+| HTML composition | `scripts/utils/partials.js` |
+| Service Worker manifest | `scripts/generate-sw.js` |
+
+Partial rendering fails on missing partials, undeclared variables, malformed or duplicated layout directives, invalid include paths, include cycles, and unresolved template tokens.
+
+Service Worker generation fails on missing required precache groups, invalid manifest markers, duplicate or unsorted entries, invalid web paths, and references to missing production files.
+
+### HTML validation
+
+`check:links`, `check:assets`, and `qa:a11y` use the shared partial renderer.
+
+Asset validation covers local references in `img`, `script`, `link`, and responsive image sources.
+
+### Accessibility
+
+`npm run qa:a11y` uses axe-core in headless Chromium.
+
+Coverage includes:
+
+- The home page, six service pages, three legal pages, and supporting status pages.
+- Light and dark themes.
+- First-visit project notice in open and dismissed states.
+
+Missing required routes and serious or critical axe violations fail the suite. Minor and moderate violations are reported without failing the gate.
+
+### Functional QA
+
+`npm run qa:functional` runs the scenarios maintained in `scripts/functional/`.
+
+Coverage includes:
+
+- Mobile navigation, service submenu, current-page state, back-to-top, and scroll spy.
+- Service galleries and lightbox interactions.
+- Service navigation and contact links.
+- Contact validation, anti-spam timing, submission, and `?usluga=` prefill.
+- First-visit project notice.
+- Consent-gated map behavior.
+
+Tests use local browser fixtures without external network access.
+
+### Service Worker QA
+
+`npm run qa:sw` validates the canonical worker and fixture manifests through Node.js and headless Chromium scenarios.
+
+Coverage includes:
+
+- Installation, activation, `skipWaiting()`, and `clients.claim()`.
+- Development and production cache ownership.
+- Precache generation behavior within fixtures and superseded-cache cleanup.
+- Navigation fallback, including `ignoreSearch` and `/offline.html`.
+- Cache-first asset handling and non-OK responses.
+- Runtime image revalidation, replacement, and offline reuse.
+- Non-GET request bypass.
+
+The suite requires no production build and writes no files.
+
+It does not validate the generated production worker, deployed hosting, or physical-device PWA installation. Production manifest validation is performed separately during `build:sw`.
+
+Both functional and Service Worker suites support focused execution:
+
+```sh
+npm run qa:functional -- --only=<substring>
+npm run qa:sw -- --only=<substring>
+```
+
+### Lighthouse
+
+`npm run qa:lighthouse` builds and serves the production artifact on a local ephemeral port.
+
+Configuration: `lighthouse.config.json`.
+
+Audited routes:
+
+- `/`
+- `/services/renovations.html`
+- `/privacy-policy.html`
+
+| Category | Minimum score |
+| --- | ---: |
+| Performance | 0.60 |
+| Accessibility | 0.85 |
+| SEO | 0.85 |
+| Best practices | 0.75 |
+
+Results below configured thresholds fail the audit.
+
+## 9. Continuous Integration
+
+Workflow: `.github/workflows/ci.yml`.
+
+| Setting | Value |
+| --- | --- |
+| Workflow | `CI` |
+| Job | `quality-gate` |
+| Status check | `CI / quality-gate` |
+| Runner | `ubuntu-24.04` |
+| Node.js | `24` LTS |
+| Timeout | 15 minutes |
+| Permissions | `contents: read` |
+| Dependency installation | `npm ci` |
+| Browser | Chromium |
+| Dependency cache | npm, keyed by `package-lock.json` |
+
+### Triggers
+
+- Pushes to `main`.
+- Pull requests targeting `main`.
+- Manual execution through `workflow_dispatch`.
+
+### Execution sequence
+
+1. Check out the repository with `actions/checkout@v7`.
+2. Configure Node.js with `actions/setup-node@v7`.
+3. Run `npm ci`.
+4. Run `npm run build:dist`.
+5. Install Chromium with `npx playwright install --with-deps chromium`.
+6. Run `npm run check:predeploy`.
+7. Run `npm run qa:functional`.
+8. Run `npm run qa:sw`.
+
+The build runs before browser installation to avoid unnecessary downloads when compilation fails.
+
+All three QA suites reuse the same Chromium installation. Firefox and WebKit are not installed.
+
+### CI contract
+
+- The workflow uses existing npm scripts rather than duplicating their implementation.
+- Each quality gate remains a separate step.
+- Dependency installation must not modify the lockfile.
+- The first failed step fails the workflow.
+- Concurrency is scoped to the workflow and Git ref, with `cancel-in-progress: true`.
+- Workflow and job names must remain consistent with the required branch-protection check.
+- Branch protection is configured separately by the repository maintainer.
+
+CI does not run Lighthouse, repository-wide formatting checks, coverage reporting, dependency updates, artifact uploads, or deployment.
+
+No operating system, Node.js, or browser matrix is configured.
+
+## 10. Deployment
+
+Hosting provider: Netlify.
+
+Production artifact: `dist/`.
+
+Deployment configuration is maintained in:
+
+- `netlify.toml`
+- `_headers`
+- `_redirects`
+
+Recommended local release checks:
+
+```sh
+npm run build
+npm run check:predeploy
+npm run qa:functional
+npm run qa:sw
+```
+
+Manual production deployment:
+
+```sh
+netlify deploy --prod --dir=dist
+```
+
+Only the generated production artifact is published.
+
+GitHub Actions verifies the repository but does not deploy the application.
+
+Hosted redirects, response headers, form processing, external integrations, and physical-device PWA behavior require separate hosted verification.
+
+## 11. Repository & Logging Standards
+
+### Git conventions
+
+- `.gitignore` excludes dependencies, generated builds, minified source-tree artifacts, local reports, agent worktrees, Netlify local files, environment files, logs, and editor or operating system files.
+- `assets/` and `package-lock.json` remain tracked.
+- `.gitattributes` enforces LF line endings for tracked text files.
+- AVIF, ICO, JPG, PNG, WebP, and WOFF2 files are treated as binary.
+- SVG remains a text format.
+- Git renormalization is a maintainer operation, not part of the build pipeline.
+
+### Formatting
+
+Prettier covers HTML, CSS, JavaScript, MJS, JSON, and Markdown according to `.prettierignore`.
+
+Shared partials are excluded because they contain custom template directives. Generated production files and minified bundles are also excluded.
+
+### Logging
+
+Tooling scripts use `scripts/utils/logger.js`.
+
+- Default output: concise summaries and errors.
+- Verbose output: `--verbose` or `VERBOSE=1`.
+
+### Documentation ownership
+
+This document is the single source of truth for pipeline, tooling, QA, CI, and deployment documentation.
+
+`README.md` provides essential project information, entry commands, and references to this document.
+
+Significant project changes are recorded in [CHANGELOG.md](CHANGELOG.md). Historical plans, audits, and improvement records belong in `docs/archive/`.
+
+Keep documentation concise, factual, and synchronized with the canonical implementation.
