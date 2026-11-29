@@ -22,9 +22,9 @@
 
 ## 2. Interfejs, UX i responsywność
 
-- [ ] Strona główna, kluczowe podstrony, nawigacja i odnośniki wewnętrzne działają poprawnie.
-- [ ] Przyciski CTA, galerie, menu, okna dialogowe, sekcje FAQ i pozostałe zaimplementowane interakcje działają zgodnie z założeniami.
-- [ ] Układy stron wyświetlają się poprawnie na telefonach, tabletach i komputerach.
+- [x] Strona główna, kluczowe podstrony, nawigacja i odnośniki wewnętrzne działają poprawnie.
+- [x] Przyciski CTA, galerie, menu, okna dialogowe, sekcje FAQ i pozostałe zaimplementowane interakcje działają zgodnie z założeniami.
+- [x] Układy stron wyświetlają się poprawnie na telefonach, tabletach i komputerach.
 - [ ] Obrazy, ikony, czcionki i pozostałe zasoby wizualne ładują się i wyświetlają prawidłowo.
 - [ ] Obsługiwane motywy jasny, ciemny i systemowy działają spójnie, jeśli występują.
 - [ ] Nie występują istotne błędy układu, niepożądane przewijanie poziome ani regresje wizualne.
