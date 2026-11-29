@@ -11,10 +11,13 @@
    kept in step with every navigation path and announced without moving
    focus. IMP-UI-01 adds the enlargement hint under each of the six
    hand-maintained gallery introductions, checked on every service page, and
-   the zoom cursor scoped to the gallery links. */
+   the zoom cursor scoped to the gallery links. The rapid-activation scenarios
+   drive real double-clicks and double-taps whose second activation reaches
+   the backdrop, which must not dismiss the dialog it has just opened. */
 
 import {
   DESKTOP_VIEWPORT,
+  MOBILE_VIEWPORT,
   assert,
   assertDeepEqual,
   assertEqual,
@@ -41,6 +44,10 @@ const SERVICE_PAGES = [
   "/services/renovations.html",
 ];
 const GALLERY_HINT = "Wybierz zdjęcie, aby je powiększyć.";
+/* Production constant in js/modules/lightbox.js: backdrop clicks this soon
+   after opening are ignored. */
+const BACKDROP_GUARD_MS = 350;
+const DOUBLE_TAP_GAP_MS = 100;
 
 const itemSelector = (n) =>
   `${GALLERY_ITEM}[href$="bathr-0${n}-2048x1536.jpg"]`;
@@ -88,6 +95,141 @@ async function assertLightboxInfo(page, n, context) {
     `bathr-0${n}`,
     `${context} — the caption and counter should describe the displayed image`,
   );
+}
+
+/* Waits until the dialog's image for item n is loaded, decoded and actually
+   painted on top: a src attribute alone does not prove it is displayed. */
+async function assertImageDisplayed(page, n, context) {
+  await page.waitForFunction(
+    ({ selector, name }) => {
+      const img = document.querySelector(selector);
+      return Boolean(
+        img?.complete &&
+          img.naturalWidth > 0 &&
+          (img.getAttribute("src") || "").includes(name),
+      );
+    },
+    { selector: `${DIALOG} img`, name: `bathr-0${n}` },
+    { timeout: 5000 },
+  );
+  const state = await page.evaluate(async (selector) => {
+    const img = document.querySelector(selector);
+    const decoded = await img.decode().then(
+      () => true,
+      () => false,
+    );
+    const box = img.getBoundingClientRect();
+    const style = getComputedStyle(img);
+    const hit = document.elementFromPoint(
+      box.left + box.width / 2,
+      box.top + box.height / 2,
+    );
+    return {
+      decoded,
+      width: box.width,
+      height: box.height,
+      opacity: style.opacity,
+      visibility: style.visibility,
+      onTop: hit === img,
+    };
+  }, `${DIALOG} img`);
+  assert(state.decoded, `${context} — the lightbox image should decode`);
+  assert(
+    state.width > 0 &&
+      state.height > 0 &&
+      state.opacity === "1" &&
+      state.visibility === "visible" &&
+      state.onTop,
+    `${context} — the lightbox image should be visibly displayed — got ${JSON.stringify(state)}`,
+  );
+}
+
+/* A point on a gallery thumbnail that only the backdrop covers once that
+   item's dialog is open with its image loaded, so the second activation of a
+   rapid double gesture there reaches the backdrop whatever the load timing.
+   The dialog is opened and closed with the keyboard to measure it; each
+   candidate must first reach the thumbnail itself. */
+async function findBackdropPointOverItem(page) {
+  for (const block of ["center", "end"]) {
+    for (let n = 1; n <= ITEM_COUNT; n += 1) {
+      const selector = itemSelector(n);
+      const item = page.locator(selector);
+      await item.evaluate(
+        (el, align) => el.scrollIntoView({ block: align, behavior: "instant" }),
+        block,
+      );
+      const box = await item.boundingBox();
+      const onItem = await page.evaluate(
+        ({ box: { x, y, width, height }, selector: sel }) => {
+          const steps = 8;
+          const points = [];
+          for (let row = 1; row < steps; row += 1) {
+            for (let col = 1; col < steps; col += 1) {
+              const px = Math.round(x + (width * col) / steps);
+              const py = Math.round(y + (height * row) / steps);
+              if (document.elementFromPoint(px, py)?.closest(sel)) {
+                points.push({ x: px, y: py });
+              }
+            }
+          }
+          return points;
+        },
+        { box, selector },
+      );
+      await item.focus();
+      await page.keyboard.press("Enter");
+      await assertImageDisplayed(page, n, `measuring item ${n}`);
+      const point = await page.evaluate(
+        (points) =>
+          points.find(({ x, y }) =>
+            document.elementFromPoint(x, y)?.matches(".lb-backdrop"),
+          ) ?? null,
+        onItem,
+      );
+      await page.keyboard.press("Escape");
+      if (point) return { n, point };
+    }
+  }
+  throw new Error(
+    "no gallery thumbnail area lies on the open lightbox backdrop",
+  );
+}
+
+/* Records the target and time of every trusted click and keydown, so a test
+   can show which element each real interaction reached and when. */
+async function recordInteractions(page) {
+  await page.evaluate(() => {
+    window.qaInteractions = [];
+    const record = (event) => {
+      if (!event.isTrusted) return;
+      window.qaInteractions.push({
+        type: event.type,
+        key: event.key ?? null,
+        backdrop: event.target.matches?.(".lb-backdrop") ?? false,
+        closeControl: Boolean(event.target.closest?.(".lb-close")),
+        time: event.timeStamp,
+      });
+    };
+    document.addEventListener("click", record, true);
+    document.addEventListener("keydown", record, true);
+  });
+}
+
+async function readInteractions(page) {
+  return page.evaluate(() => window.qaInteractions);
+}
+
+/* A real touch tap through the DevTools protocol: Chromium turns it into the
+   touchstart, touchend and click sequence a phone produces. */
+async function tap(cdp, { x, y }) {
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchStart",
+    touchPoints: [{ x, y }],
+  });
+  await cdp.send("Input.dispatchTouchEvent", {
+    type: "touchEnd",
+    touchPoints: [],
+  });
 }
 
 async function assertDialogOpen(page, context) {
@@ -706,6 +848,158 @@ const lightboxScenarios = [
               `${route} — the noninteractive opening photograph should keep its cursor`,
             );
           }
+        },
+      );
+    },
+  },
+
+  {
+    name: "lightbox-rapid-double-click-keeps-dialog-open",
+    async run({ browser, baseURL }) {
+      await withPage(
+        browser,
+        { baseURL, viewport: DESKTOP_VIEWPORT },
+        async ({ page }) => {
+          await openPage(page, GALLERY_PAGE);
+
+          const { n, point } = await findBackdropPointOverItem(page);
+          await recordInteractions(page);
+
+          await page.mouse.dblclick(point.x, point.y);
+
+          const clicks = (await readInteractions(page)).filter(
+            (event) => event.type === "click",
+          );
+          assertEqual(
+            clicks.length,
+            2,
+            "a double-click should deliver two clicks",
+          );
+          assert(
+            clicks[1].backdrop,
+            "the second click of a double-click should reach the newly shown backdrop",
+          );
+
+          await page.waitForTimeout(BACKDROP_GUARD_MS + 150);
+          await assertDialogOpen(page, "after a rapid double-click");
+          await assertLightboxInfo(page, n, "after a rapid double-click");
+          await assertImageDisplayed(page, n, "after a rapid double-click");
+          assert(
+            !(await page.evaluate(() => Boolean(document.fullscreenElement))),
+            "a double-click on the thumbnail should not enter fullscreen",
+          );
+
+          await page.mouse.click(point.x, point.y);
+          await assertDialogClosed(
+            page,
+            "after a backdrop click once the guard has expired",
+          );
+          await assertFocusOn(
+            page,
+            itemSelector(n),
+            "backdrop dismissal should restore focus to the originating gallery anchor",
+          );
+        },
+      );
+    },
+  },
+
+  {
+    name: "lightbox-rapid-double-tap-keeps-dialog-open",
+    async run({ browser, baseURL }) {
+      await withPage(
+        browser,
+        { baseURL, viewport: MOBILE_VIEWPORT },
+        async ({ context, page }) => {
+          await openPage(page, GALLERY_PAGE);
+
+          const cdp = await context.newCDPSession(page);
+          await cdp.send("Emulation.setTouchEmulationEnabled", {
+            enabled: true,
+            maxTouchPoints: 1,
+          });
+
+          const { n, point } = await findBackdropPointOverItem(page);
+          await recordInteractions(page);
+
+          await tap(cdp, point);
+          await page.waitForTimeout(DOUBLE_TAP_GAP_MS);
+          await tap(cdp, point);
+
+          const clicks = (await readInteractions(page)).filter(
+            (event) => event.type === "click",
+          );
+          assertEqual(
+            clicks.length,
+            2,
+            "a double-tap should deliver two clicks",
+          );
+          assert(
+            clicks[1].backdrop,
+            "the second tap of a double-tap should reach the newly shown backdrop",
+          );
+
+          await page.waitForTimeout(BACKDROP_GUARD_MS + 150);
+          await assertDialogOpen(page, "after a rapid double-tap");
+          await assertLightboxInfo(page, n, "after a rapid double-tap");
+          await assertImageDisplayed(page, n, "after a rapid double-tap");
+
+          await tap(cdp, point);
+          await assertDialogClosed(
+            page,
+            "after a backdrop tap once the guard has expired",
+          );
+        },
+      );
+    },
+  },
+
+  {
+    name: "lightbox-close-control-and-escape-dismiss-immediately",
+    async run({ browser, baseURL }) {
+      await withPage(
+        browser,
+        { baseURL, viewport: DESKTOP_VIEWPORT },
+        async ({ page }) => {
+          await openPage(page, GALLERY_PAGE);
+          await page.locator(itemSelector(1)).scrollIntoViewIfNeeded();
+          await recordInteractions(page);
+
+          const elapsedSinceOpening = async () => {
+            const events = await readInteractions(page);
+            const opening = events.findLast(
+              (event) =>
+                event.type === "click" &&
+                !event.backdrop &&
+                !event.closeControl,
+            );
+            return events.at(-1).time - opening.time;
+          };
+
+          await page.locator(itemSelector(1)).click();
+          await assertDialogOpen(page, "before the close control");
+          await page.locator(`${DIALOG} .lb-close`).click();
+          await assertDialogClosed(page, "after the close control");
+          const closeDelay = await elapsedSinceOpening();
+          assert(
+            closeDelay < BACKDROP_GUARD_MS,
+            `the close control should work inside the backdrop guard window — closed ${Math.round(closeDelay)} ms after opening`,
+          );
+
+          await page.locator(itemSelector(1)).click();
+          await assertDialogOpen(page, "before Escape");
+          await page.keyboard.press("Escape");
+          await assertDialogClosed(page, "after Escape");
+          const escapeDelay = await elapsedSinceOpening();
+          assert(
+            escapeDelay < BACKDROP_GUARD_MS,
+            `Escape should work inside the backdrop guard window — closed ${Math.round(escapeDelay)} ms after opening`,
+          );
+          await assertFocusOn(
+            page,
+            itemSelector(1),
+            "closing the dialog should restore focus to the originating gallery anchor",
+          );
         },
       );
     },

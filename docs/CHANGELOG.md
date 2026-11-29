@@ -82,6 +82,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Restored 12 pt body text with 1.7 line spacing and 14 pt section headings in print across all three legal documents.
 - Restored text contrast and visibility for the focused skip link in both themes.
 - Preserved service-gallery interactions and scroll reveal after back/forward cache restoration.
+- Prevented a rapid double-click or double-tap on a gallery thumbnail from closing the newly opened lightbox by ignoring backdrop dismissal for 350 ms after opening.
 - Corrected public disclosures about contact form submissions and how saved consent controls the Google Maps embed.
 - Restored native contact-form validation for required fields and consent whenever the enhanced submit handler is unavailable.
 - Restored keyboard-accessible mobile navigation and visible page content when the main script fails.
@@ -154,6 +155,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Scoped `check:links` and `check:assets` to the shared source-HTML discovery used by `build:dist`, excluding agent worktree copies from local validation.
 - Added functional regression scenarios for the home service index covering entry order, quote and service-page link targets, keyboard order, and the absence of home lightbox triggers.
 - Made the contact form's early-submit regression independent of runner speed.
+- Added lightbox regression scenarios for rapid double-click and double-tap activation, delayed backdrop dismissal, and immediate close-control and Escape dismissal.
 
 ### Documentation
 

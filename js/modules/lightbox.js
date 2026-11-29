@@ -158,9 +158,16 @@ function initOfertaLightbox() {
     tmp.src = url;
   };
 
+  /* The second click or tap of a rapid double activation lands where the
+     thumbnail was, which is usually the freshly shown backdrop. Backdrop
+     dismissal ignores clicks this soon after opening; every other way to
+     close stays immediate. */
+  const BACKDROP_GUARD_MS = 350;
+
   let index = 0;
   let isOpen = false;
   let lastFocus = null;
+  let openedAt = 0;
 
   const setInfo = (position, text) => {
     counter.textContent = position;
@@ -202,6 +209,7 @@ function initOfertaLightbox() {
     } catch {}
 
     if (open) {
+      openedAt = performance.now();
       lastFocus = opener || document.activeElement;
 
       applyImage();
@@ -265,7 +273,14 @@ function initOfertaLightbox() {
   btnPrev?.addEventListener("click", prev, { signal });
   btnNext?.addEventListener("click", next, { signal });
 
-  backdrop.addEventListener("click", () => setOpen(false), { signal });
+  backdrop.addEventListener(
+    "click",
+    () => {
+      if (performance.now() - openedAt < BACKDROP_GUARD_MS) return;
+      setOpen(false);
+    },
+    { signal },
+  );
 
   document.addEventListener(
     "keydown",
