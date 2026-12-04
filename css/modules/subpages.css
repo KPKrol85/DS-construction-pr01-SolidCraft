@@ -461,6 +461,14 @@
   }
 }
 
+/* Keyboard focus shows the link at full strength, including while its
+   heading is hovered, so the focus ring is never dimmed. */
+.doc-back:focus-visible,
+.doc-content h2:hover .doc-back:focus-visible {
+  opacity: 1;
+  color: var(--c-ink);
+}
+
 /* Status pages (404 / offline / thank-you): the page is its own closing — one
    centered message and one action on the recessed closing ground. */
 

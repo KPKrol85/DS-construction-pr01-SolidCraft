@@ -32,7 +32,7 @@
 
 ## 3. Dostępność i wydajność
 
-- [ ] Nawigacja klawiaturą i widoczne wskaźniki fokusu działają prawidłowo.
+- [x] Nawigacja klawiaturą i widoczne wskaźniki fokusu działają prawidłowo.
 - [ ] Elementy interaktywne posiadają dostępne nazwy, etykiety i odpowiednie stany.
 - [ ] Nagłówki, punkty orientacyjne strony, teksty alternatywne obrazów i komunikaty formularzy spełniają wymagania dostępności.
 - [ ] Kontrast tekstu i obsługa ograniczonego ruchu są zgodne z wymaganiami dostępności projektu.

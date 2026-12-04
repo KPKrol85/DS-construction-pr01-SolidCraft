@@ -81,6 +81,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Refreshed runtime images at stable URLs through HTTP revalidation while preserving offline access.
 - Restored 12 pt body text with 1.7 line spacing and 14 pt section headings in print across all three legal documents.
 - Restored text contrast and visibility for the focused skip link in both themes.
+- Restored full visibility of keyboard-focused back-to-contents links on the three legal pages in both themes.
 - Preserved service-gallery interactions and scroll reveal after back/forward cache restoration.
 - Prevented a rapid double-click or double-tap on a gallery thumbnail from closing the newly opened lightbox by ignoring backdrop dismissal for 350 ms after opening.
 - Corrected public disclosures about contact form submissions and how saved consent controls the Google Maps embed.
