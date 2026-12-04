@@ -418,6 +418,7 @@ const lightboxScenarios = [
         { baseURL, viewport: DESKTOP_VIEWPORT },
         async ({ page }) => {
           await openPage(page, GALLERY_PAGE);
+          await assertDialogClosed(page, "before the first opening");
 
           const pageUrl = page.url();
           const opener = page.locator(itemSelector(1));

@@ -140,7 +140,7 @@ Ciągła integracja: workflow GitHub Actions `CI` (status `CI / quality-gate`) b
 Zaimplementowane mechanizmy obejmują:
 
 - semantyczne sekcje z `aria-labelledby` i `aria-describedby` oraz link „Pomiń do treści” prowadzący do `#main`,
-- synchronizację stanu ARIA w nawigacji (`aria-expanded`, `aria-haspopup`, `aria-controls`, `aria-current`) i w przełączniku motywu (`aria-pressed`),
+- synchronizację stanu ARIA w nawigacji (`aria-expanded`, `aria-controls`, `aria-current`) i w przełączniku motywu (`aria-pressed`),
 - obsługę klawiatury, pułapkę fokusa i przywracanie fokusa w lightboxie oraz w modalu informacyjnym,
 - komunikaty błędów formularza powiązane z polami, ustawianie `aria-invalid` i obszar statusu `role="status"` z `aria-live="polite"`,
 - reakcję na `prefers-reduced-motion` w CSS oraz w skryptach animacji i przewijania,
@@ -346,7 +346,7 @@ Continuous integration: the `CI` GitHub Actions workflow (status `CI / quality-g
 Implemented mechanisms include:
 
 - semantic sections with `aria-labelledby` and `aria-describedby`, and a skip link to `#main`,
-- ARIA state synchronization in navigation (`aria-expanded`, `aria-haspopup`, `aria-controls`, `aria-current`) and in the theme toggle (`aria-pressed`),
+- ARIA state synchronization in navigation (`aria-expanded`, `aria-controls`, `aria-current`) and in the theme toggle (`aria-pressed`),
 - keyboard support, a focus trap, and focus restore in the lightbox and in the informational modal,
 - form error messages linked to their fields, `aria-invalid` handling, and a `role="status"` region with `aria-live="polite"`,
 - `prefers-reduced-motion` handling in CSS and in the animation and scrolling scripts,

@@ -240,7 +240,6 @@ function initNav() {
     else mqDesktop.addListener(onMqChange);
 
     ddTrigger.setAttribute("aria-expanded", String(isDdOpen()));
-    ddTrigger.setAttribute("aria-haspopup", "true");
     if (!ddTrigger.getAttribute("aria-controls"))
       ddTrigger.setAttribute("aria-controls", "dd-oferta");
   }

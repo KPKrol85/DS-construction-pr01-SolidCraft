@@ -81,7 +81,10 @@
 }
 
 .faq-section .faq-list summary::after {
+  /* Decorative: the empty alternative keeps the arrow out of the summary's
+     accessible name; the first declaration is the unsupported-syntax fallback. */
   content: "▾";
+  content: "▾" / "";
   position: absolute;
   right: var(--space-3);
   font-size: var(--fs-4);

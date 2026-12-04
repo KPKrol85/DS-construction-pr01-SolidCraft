@@ -61,7 +61,9 @@
 }
 
 #faq .faq-list summary::after {
+  /* Decorative arrow, excluded from the accessible name (see components.css). */
   content: "▾";
+  content: "▾" / "";
 }
 
 .nav .nav-menu .caret {

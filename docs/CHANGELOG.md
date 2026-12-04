@@ -74,6 +74,10 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Fixed
 
+- Aligned the accessible names of the home-page links on the 404, offline, and thank-you pages with their visible text.
+- Excluded the decorative disclosure arrow from the accessible names of all FAQ questions.
+- Hid the closed gallery lightbox dialog from assistive technology before its first opening.
+- Removed menu popup semantics from the offer submenu trigger, which now exposes a disclosure state only.
 - Removed screen-only navigation from printed legal documents, preventing the skip link from obscuring text.
 - Restored full visibility and operability of the mobile menu button at a 320 px viewport.
 - Corrected the three PWA shortcut icon filenames and manifest declarations to match their 64 × 64 pixel dimensions.

@@ -780,8 +780,8 @@ const navigationScenarios = [
             await assertServiceSubmenuState(page, false, `${theme} initial`);
             assertEqual(
               await trigger.getAttribute("aria-haspopup"),
-              "true",
-              "the trigger should retain its submenu semantics",
+              null,
+              "the disclosure trigger should not announce a menu popup",
             );
             assertEqual(
               await trigger.getAttribute("aria-controls"),

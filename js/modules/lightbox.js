@@ -43,6 +43,8 @@ function initOfertaLightbox() {
     wrap.setAttribute("role", "dialog");
     wrap.setAttribute("aria-modal", "true");
     wrap.setAttribute("aria-label", "Podgląd zdjęcia");
+    // Created closed: hidden from assistive technology until setOpen(true).
+    wrap.setAttribute("aria-hidden", "true");
     wrap.tabIndex = -1;
 
     viewport = $("div");
