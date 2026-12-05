@@ -41,8 +41,6 @@ window.SC.projectBanner = { init: initProjectBanner };
 window.utils = window.utils || utils;
 
 const runInit = () => {
-  utils.syncHeaderCssVar?.();
-
   const has = (selector) => !!document.querySelector(selector);
 
   if (has("[data-icon]")) {

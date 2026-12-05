@@ -54,7 +54,7 @@
 }
 .brand-logo img {
   display: block;
-  max-height: 48px;
+  max-height: var(--header-logo-h);
   height: auto;
   width: auto;
 }
@@ -159,9 +159,8 @@
 }
 .nav-menu {
   position: fixed;
-  top: var(--header-h, 64px);
-  left: 0;
-  right: 0;
+  inset: var(--header-h) 0 auto;
+  width: auto;
   display: none;
   flex-direction: column;
   align-items: stretch;
@@ -169,12 +168,14 @@
   list-style: none;
   margin: 0;
   padding: var(--space-2);
+  color: inherit;
   background: color-mix(in oklab, var(--bg) 86%, transparent);
   -webkit-backdrop-filter: saturate(180%) blur(6px);
   backdrop-filter: saturate(180%) blur(6px);
+  border: 0;
   border-bottom: 1px solid var(--line);
   box-shadow: var(--shadow);
-  max-height: calc(100vh - var(--header-h, 64px) - var(--space-2));
+  max-height: calc(100vh - var(--header-h) - var(--space-2));
   overflow: auto;
   will-change: transform, opacity;
 }
@@ -182,31 +183,34 @@
   display: flex;
   animation: menuIn 0.18s ease both;
 }
-:root:not(.is-nav-ready) .nav-menu {
-  position: static;
+.nav-menu:popover-open {
   display: flex;
-  flex-wrap: wrap;
-  max-height: none;
-  overflow: visible;
-  animation: none;
 }
-:root:not(.is-nav-ready) .nav-toggle,
-:root:not(.is-nav-ready) .nav .nav-menu .caret {
-  display: none;
-}
-/* Keep the full set of fallback links in the page flow. */
-:root:not(.is-nav-ready) {
-  scroll-padding-top: 0;
-}
-:root:not(.is-nav-ready) body {
-  padding-top: 0;
-}
-:root:not(.is-nav-ready) .site-header {
-  position: static;
-}
-@media (width < 1024px) {
-  :root:not(.is-nav-ready) .header-bar {
-    display: block;
+/* Keep links visible in browsers without native popovers. */
+@supports not selector(:popover-open) {
+  :root:not(.is-nav-ready) .nav-menu {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    max-height: none;
+    overflow: visible;
+  }
+  :root:not(.is-nav-ready) .nav-toggle {
+    display: none;
+  }
+  :root:not(.is-nav-ready) {
+    scroll-padding-top: 0;
+  }
+  :root:not(.is-nav-ready) body {
+    padding-top: 0;
+  }
+  :root:not(.is-nav-ready) .site-header {
+    position: static;
+  }
+  @media (width < 1024px) {
+    :root:not(.is-nav-ready) .header-bar {
+      display: block;
+    }
   }
 }
 .nav-menu > li {
@@ -341,38 +345,35 @@
   --line: #2a2f3a;
 }
 @media (min-width: 480px) {
-  .brand-logo img {
-    max-height: 52px;
+  :root {
+    --header-logo-h: 52px;
   }
   .site-header.is-shrink .brand-logo img {
     max-height: 48px;
   }
 }
 @media (min-width: 760px) {
-  .brand-logo img {
-    max-height: 56px;
+  :root {
+    --header-logo-h: 56px;
   }
   .site-header.is-shrink .brand-logo img {
     max-height: 52px;
   }
 }
 @media (min-width: 1024px) {
+  :root {
+    --header-logo-h: 60px;
+  }
   .header-bar {
     gap: var(--space-6);
-  }
-  .brand-logo img {
-    display: block;
-    max-height: 60px;
-    height: auto;
-    width: auto;
   }
   .site-header.is-shrink .brand-logo img {
     max-height: 56px;
   }
-  .nav-toggle {
+  .is-nav-ready .nav-toggle {
     display: none;
   }
-  .nav-menu {
+  .is-nav-ready .nav-menu {
     position: static;
     display: flex;
     flex-direction: row;
@@ -388,16 +389,16 @@
     overflow: visible;
     will-change: auto;
   }
-  .nav-menu.open {
+  .is-nav-ready .nav-menu.open {
     display: flex;
     animation: none;
   }
-  .nav-menu > li {
+  .is-nav-ready .nav-menu > li {
     width: auto;
     align-items: center;
   }
-  .nav .nav-menu > li > a,
-  .nav .nav-menu > li > .dropdown-trigger {
+  .is-nav-ready .nav .nav-menu > li > a,
+  .is-nav-ready .nav .nav-menu > li > .dropdown-trigger {
     width: auto;
     justify-content: center;
     min-height: 0;
@@ -405,7 +406,7 @@
     padding: var(--space-2);
     border-radius: var(--radius-3);
   }
-  .nav .nav-menu .caret {
+  .is-nav-ready .nav .nav-menu .caret {
     display: inline-block;
     margin-left: var(--space-4);
     opacity: 0.75;
@@ -417,7 +418,7 @@
     opacity: 1;
     transform: rotate(180deg);
   }
-  .has-dropdown > .dropdown {
+  .is-nav-ready .has-dropdown > .dropdown {
     display: block !important;
     max-height: none !important;
     padding: var(--space-1) var(--space-2) !important;
@@ -425,7 +426,7 @@
     box-shadow: var(--shadow) !important;
     transform: translateY(6px);
   }
-  .has-dropdown > .dropdown.open {
+  .is-nav-ready .has-dropdown > .dropdown.open {
     position: absolute;
     margin-top: var(--space-1) !important;
     padding: var(--space-1) var(--space-2) !important;

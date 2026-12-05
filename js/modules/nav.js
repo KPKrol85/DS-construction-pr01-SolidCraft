@@ -27,6 +27,10 @@ function initNav() {
   const mqDesktop = window.matchMedia(
     `(min-width: ${NAVIGATION_BREAKPOINT}px)`,
   );
+  const nativeOpen =
+    typeof menu.hidePopover === "function" && menu.matches(":popover-open");
+  const active = document.activeElement;
+  const fallbackFocus = nativeOpen && menu.contains(active) ? active : null;
 
   let lastFocus = null;
 
@@ -48,7 +52,9 @@ function initNav() {
     }
   };
 
-  setOpen(menu.classList.contains("open"), { silentFocus: true });
+  setOpen(!mqDesktop.matches && (nativeOpen || menu.classList.contains("open")), {
+    silentFocus: true,
+  });
 
   toggle.addEventListener(
     "click",
@@ -239,12 +245,21 @@ function initNav() {
       mqDesktop.addEventListener("change", onMqChange, { signal });
     else mqDesktop.addListener(onMqChange);
 
+    if (ddMenu.contains(fallbackFocus)) setDd(true);
     ddTrigger.setAttribute("aria-expanded", String(isDdOpen()));
     if (!ddTrigger.getAttribute("aria-controls"))
       ddTrigger.setAttribute("aria-controls", "dd-oferta");
   }
 
+  // Keep the native trigger usable until all enhanced handlers are installed.
+  menu.removeAttribute("popover");
+  toggle.removeAttribute("popovertarget");
   html.classList.add("is-nav-ready");
+  if (fallbackFocus) {
+    fallbackFocus.focus({ preventScroll: true });
+  } else if (active === toggle && mqDesktop.matches) {
+    menu.querySelector("a")?.focus({ preventScroll: true });
+  }
 }
 
 /* ScrollSpy */

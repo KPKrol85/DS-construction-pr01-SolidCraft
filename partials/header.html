@@ -32,7 +32,7 @@
       <span class="brand-name">SolidCraft</span>
     </a>
     <nav class="nav" aria-label="Główna nawigacja">
-      <ul id="navMenu" class="nav-menu">
+      <ul id="navMenu" class="nav-menu" popover>
         <li>
           <a href="{{home}}#top" class="scroll-top"{{#if active-home}} aria-current="page"{{/if}}>Strona główna</a>
         </li>
@@ -82,9 +82,9 @@
       <button
         class="nav-toggle"
         type="button"
-        aria-expanded="false"
         aria-controls="navMenu"
-        aria-label="Otwórz menu"
+        aria-label="Menu główne"
+        popovertarget="navMenu"
       >
         <span class="nav-line"></span>
         <span class="nav-line"></span>

@@ -74,6 +74,8 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Fixed
 
+- Stabilized the header during navigation initialization and preserved keyboard access to all navigation links through a native disclosure when the application script is unavailable.
+- Removed a redundant startup header measurement to reduce synchronous style and layout work.
 - Restored sufficient print contrast for introductory text, links, and update dates on all three legal pages regardless of the active theme.
 - Raised the default-state contrast of the back-to-contents links on the legal pages from 1.62:1 to at least 5.31:1 across all themes.
 - Returned keyboard focus to the contact form submit button after a failed submission instead of losing it to the page body.

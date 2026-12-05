@@ -38,6 +38,21 @@ const NON_SERVICE_PAGES = [
 const CURRENT_SERVICE = '#dd-oferta a[aria-current="page"]';
 const REPRESENTATIVE_SERVICE = "/services/tiling.html";
 
+async function openNativeNavigation(page, route) {
+  const toggle = page.getByRole("button", { name: "Menu główne" });
+  const menu = page.locator("#navMenu");
+  assertEqual(await toggle.getAttribute("popovertarget"), "navMenu", route);
+  assert(!(await menu.isVisible()), `${route} should start with a closed menu`);
+  await page.locator(".brand").focus();
+  await page.keyboard.press("Tab");
+  await assertFocusOn(page, ".nav-toggle", `${route} native trigger`);
+  await page.keyboard.press("Space");
+  assert(
+    await menu.evaluate((node) => node.matches(":popover-open")),
+    `${route} should open the native disclosure with Space`,
+  );
+}
+
 async function assertBelowBreakpoint(page) {
   const isMobileLayout = await page.evaluate(
     (breakpoint) => !window.matchMedia(`(min-width: ${breakpoint}px)`).matches,
@@ -193,12 +208,14 @@ const navigationScenarios = [
               `${route} should apply the first-paint theme independently`,
             );
 
-            for (const control of [".nav-toggle", ".theme-toggle"]) {
-              assert(
-                !(await page.locator(control).isVisible()),
-                `${route} should hide the unavailable ${control} control`,
-              );
-            }
+            assert(
+              !(await page.locator(".theme-toggle").isVisible()),
+              `${route} should hide the unavailable theme toggle`,
+            );
+            assert(
+              !(await hasClass(page, "html", "is-nav-ready")),
+              `${route} should retain the native navigation`,
+            );
 
             assertEqual(
               await page
@@ -207,7 +224,7 @@ const navigationScenarios = [
               null,
               `${route} should expose Oferta as a normal link`,
             );
-            await page.locator(".brand").focus();
+            await openNativeNavigation(page, route);
             await page.keyboard.press("Tab");
             await assertFocusOn(
               page,
@@ -229,6 +246,12 @@ const navigationScenarios = [
               await page.keyboard.press("Tab");
               await assertFocusOn(page, link, `${route} service link`);
             }
+            await page.keyboard.press("Escape");
+            assert(
+              !(await page.locator("#navMenu").isVisible()),
+              `${route} should close the native menu with Escape`,
+            );
+            await assertFocusOn(page, ".nav-toggle", `${route} Escape return`);
 
             const content = page.locator(selector);
             await content.first().click({ trial: true, timeout: 5000 });
@@ -250,6 +273,7 @@ const navigationScenarios = [
             const destinations = SERVICE_LINKS.slice(i * 2, i * 2 + 2);
             for (const [index, href] of destinations.entries()) {
               if (index > 0) await page.goto(route);
+              await openNativeNavigation(page, route);
               await Promise.all([
                 page.waitForURL(`**/${href}`, { timeout: 5000 }),
                 page.locator(`#dd-oferta a[href$="${href}"]`).press("Enter"),
@@ -257,6 +281,70 @@ const navigationScenarios = [
             }
             if (i === 0)
               await page.evaluate(() => localStorage.setItem("theme", "light"));
+          }
+        },
+      );
+    },
+  },
+  {
+    name: "nav-native-disclosure-with-javascript-disabled",
+    async run({ browser, baseURL }) {
+      await withPage(
+        browser,
+        { baseURL, viewport: MOBILE_VIEWPORT, javaScriptEnabled: false },
+        async ({ page }) => {
+          for (const width of [
+            320,
+            NAVIGATION_BREAKPOINT - 1,
+            NAVIGATION_BREAKPOINT,
+          ]) {
+            await page.setViewportSize({
+              width,
+              height: MOBILE_VIEWPORT.height,
+            });
+            // With scripting disabled, DOMContentLoaded can precede the styles.
+            await page.goto(REPRESENTATIVE_SERVICE);
+            const readGeometry = () =>
+              page.evaluate(() => {
+                const { height, bottom } = document
+                  .querySelector(".site-header")
+                  .getBoundingClientRect();
+                const { top } = document
+                  .querySelector("main")
+                  .getBoundingClientRect();
+                return { height, bottom, top };
+              });
+            const initial = await readGeometry();
+            assert(
+              initial.height < 90,
+              `${width} px should have a compact header`,
+            );
+            assert(
+              Math.abs(initial.top - initial.bottom) < 1,
+              `${width} px should reserve exactly the header space`,
+            );
+            await openNativeNavigation(page, REPRESENTATIVE_SERVICE);
+            assertDeepEqual(
+              await readGeometry(),
+              initial,
+              `${width} px should open the menu without moving the page`,
+            );
+            await page.keyboard.press("Tab");
+            await assertFocusOn(
+              page,
+              "#navMenu > li:first-child a",
+              `${width} px home link`,
+            );
+            await page.keyboard.press("Escape");
+            await assertFocusOn(
+              page,
+              ".nav-toggle",
+              `${width} px Escape return`,
+            );
+            assert(
+              !(await page.locator("#navMenu").isVisible()),
+              `${width} px should close the native menu`,
+            );
           }
         },
       );

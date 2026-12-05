@@ -5,7 +5,8 @@
 }
 
 html {
-  --header-h: 74px;
+  --header-logo-h: 48px;
+  --header-h: max(75px, var(--header-logo-h) + 2 * var(--space-2) + 1px);
   scroll-padding-top: var(--header-h);
   text-size-adjust: 100%;
   -webkit-text-size-adjust: 100%;
