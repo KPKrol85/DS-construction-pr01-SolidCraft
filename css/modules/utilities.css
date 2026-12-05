@@ -120,6 +120,11 @@
     background: #fff;
     color: #000;
   }
+  /* Paper stays white in every theme, so muted document text (lead, its
+     links, update dates) keeps the light-theme muted ink: 5.79:1 on white. */
+  .doc-page {
+    --c-muted: #5e6673;
+  }
   .site-header,
   .site-footer,
   .doc-toc,

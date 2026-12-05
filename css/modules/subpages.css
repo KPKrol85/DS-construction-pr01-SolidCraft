@@ -438,12 +438,12 @@
   margin-left: var(--space-2);
   color: var(--c-muted);
   text-decoration: none;
-  opacity: 0.35;
-  transition:
-    opacity 0.2s ease,
-    color 0.2s ease;
+  transition: color 0.2s ease;
 }
 
+/* The link rests in the muted ink at full opacity (≥4.5:1 on the page
+   ground); hovering its heading, hovering it or focusing it raises it to
+   the full ink. */
 @media (hover: hover) {
   .doc-toc a:hover,
   .doc-content a:hover {
@@ -452,20 +452,16 @@
     text-decoration-color: var(--c-mark);
     text-decoration-thickness: 2px;
   }
-  .doc-back:hover {
-    opacity: 1;
-    color: var(--c-ink);
-  }
+  .doc-back:hover,
   .doc-content h2:hover .doc-back {
-    opacity: 0.7;
+    color: var(--c-ink);
   }
 }
 
-/* Keyboard focus shows the link at full strength, including while its
-   heading is hovered, so the focus ring is never dimmed. */
+/* Keyboard focus shows the link in the full ink, including while its
+   heading is hovered. */
 .doc-back:focus-visible,
 .doc-content h2:hover .doc-back:focus-visible {
-  opacity: 1;
   color: var(--c-ink);
 }
 

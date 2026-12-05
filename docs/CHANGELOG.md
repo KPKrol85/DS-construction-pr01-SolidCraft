@@ -74,6 +74,8 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Fixed
 
+- Restored sufficient print contrast for introductory text, links, and update dates on all three legal pages regardless of the active theme.
+- Raised the default-state contrast of the back-to-contents links on the legal pages from 1.62:1 to at least 5.31:1 across all themes.
 - Returned keyboard focus to the contact form submit button after a failed submission instead of losing it to the page body.
 - Excluded the back-to-contents link label from the accessible names of all section headings on the three legal pages.
 - Aligned the accessible names of the home-page links on the 404, offline, and thank-you pages with their visible text.
