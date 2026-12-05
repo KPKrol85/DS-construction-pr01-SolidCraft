@@ -336,6 +336,9 @@ function initContactForm() {
       }
 
       submitting = true;
+      // Disabling the focused submit button drops focus to <body>.
+      const submitHadFocus =
+        !!btnSubmit && document.activeElement === btnSubmit;
       setBusy(true);
       showNote("Wysyłanie…", true);
 
@@ -347,6 +350,7 @@ function initContactForm() {
         timeoutMs,
       );
 
+      let failed = false;
       try {
         const response = await fetch(submitUrl, {
           method: "POST",
@@ -369,6 +373,7 @@ function initContactForm() {
         );
         note?.focus?.();
       } catch (err) {
+        failed = true;
         if (isDev) console.error(err);
         const message = fetchController.signal.aborted
           ? "Przekroczono limit czasu. Spróbuj ponownie."
@@ -378,6 +383,16 @@ function initContactForm() {
         window.clearTimeout(timeoutId);
         setBusy(false);
         submitting = false;
+        // After a failure, hand focus back to the re-enabled button for a
+        // retry, unless the user moved it elsewhere while the request ran.
+        const active = document.activeElement;
+        if (
+          failed &&
+          submitHadFocus &&
+          (!active || active === document.body || active === btnSubmit)
+        ) {
+          btnSubmit.focus({ preventScroll: true });
+        }
       }
     },
     { signal },

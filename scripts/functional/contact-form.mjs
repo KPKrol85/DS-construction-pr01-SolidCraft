@@ -1270,6 +1270,11 @@ const contactFormScenarios = [
             false,
             "the submit button should be usable again after a failed submission",
           );
+          await assertFocusOn(
+            page,
+            SUBMIT,
+            "a failed submission should return focus to the re-enabled submit button",
+          );
         },
       );
     },

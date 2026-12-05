@@ -74,6 +74,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Fixed
 
+- Returned keyboard focus to the contact form submit button after a failed submission instead of losing it to the page body.
 - Excluded the back-to-contents link label from the accessible names of all section headings on the three legal pages.
 - Aligned the accessible names of the home-page links on the 404, offline, and thank-you pages with their visible text.
 - Excluded the decorative disclosure arrow from the accessible names of all FAQ questions.
