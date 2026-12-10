@@ -73,7 +73,7 @@
     {
       "name": "Kontakt",
       "short_name": "Kontakt",
-      "description": "Przejdź do demonstracyjnego formularza kontaktowego",
+      "description": "Przejdź do formularza kontaktu z autorem projektu",
       "url": "/#kontakt",
       "icons": [
         {

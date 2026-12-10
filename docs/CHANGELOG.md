@@ -71,9 +71,11 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Aligned the legal-page heading, contents, and article to one shared reading column and gutter, letting the print rule give the article the full page width.
 - Adapted contact-form status notices and field errors to the dark theme with navy-tinted surfaces, light text, and semantic borders, keeping the light-theme palette unchanged.
 - Renamed the legal pages and the `oferta/` service pages to English paths under `services/`, updating navigation, metadata, PWA shortcuts, and QA routes, and redirecting every legacy Polish URL to its new canonical page through direct 301 rules.
+- Replaced the project author's retired email address across the site, README, and license, removed links to the retired author website, and standardized author metadata as KP_Code Digital Studio.
 
 ### Fixed
 
+- Corrected the terms, map title, and PWA contact shortcut, which described the author's real contact details and working contact form as sample or demonstrational.
 - Stabilized the header during navigation initialization and preserved keyboard access to all navigation links through a native disclosure when the application script is unavailable.
 - Removed a redundant startup header measurement to reduce synchronous style and layout work.
 - Restored sufficient print contrast for introductory text, links, and update dates on all three legal pages regardless of the active theme.

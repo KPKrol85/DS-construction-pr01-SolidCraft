@@ -13,7 +13,8 @@ function initMapConsent() {
     if (!mapSrc || mapContainer.querySelector("iframe")) return;
 
     const iframe = document.createElement("iframe");
-    iframe.title = "Mapa dojazdu — przykładowa lokalizacja Tarnów";
+    iframe.title =
+      "Mapa Google — Tarnów, miejscowość autora projektu KP_Code Digital Studio";
     iframe.setAttribute("loading", "lazy");
     iframe.setAttribute("referrerpolicy", "no-referrer-when-downgrade");
     iframe.setAttribute("allowfullscreen", "");

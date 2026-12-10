@@ -2,7 +2,7 @@
 
 # robots.txt — SolidCraft — demo (Demo)
 
-# Author: KP_Code_
+# Author: KP_Code Digital Studio
 # Last update: 2025-10-21
 
 # ==================================================

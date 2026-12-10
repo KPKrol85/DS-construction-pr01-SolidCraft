@@ -41,7 +41,7 @@
 
 ## 4. Treści i standardy KP_Code
 
-- [ ] Treści publiczne, identyfikacja marki, informacje o autorstwie i dane kontaktowe są poprawne oraz aktualne.
+- [x] Treści publiczne, identyfikacja marki, informacje o autorstwie i dane kontaktowe są poprawne oraz aktualne.
 - [ ] Standard **KP_Code Digital Studio — Demonstration Content & Contact Standard** został wdrożony we wszystkich wymaganych obszarach projektu.
 - [ ] Marki fikcyjne są jednoznacznie oznaczone, a informacje o autorstwie i demonstracyjnym charakterze projektu są prawidłowo przedstawione.
 - [ ] Dane kontaktowe, przyciski CTA, treści FAQ i komunikaty dla użytkowników odpowiadają rzeczywistemu przeznaczeniu projektu.
