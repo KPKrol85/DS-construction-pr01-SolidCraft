@@ -37,7 +37,7 @@
 - [x] Nagłówki, punkty orientacyjne strony, teksty alternatywne obrazów i komunikaty formularzy spełniają wymagania dostępności.
 - [x] Kontrast tekstu i obsługa ograniczonego ruchu są zgodne z wymaganiami dostępności projektu.
 - [x] Dostępne kontrole dostępności przechodzą bez nierozwiązanych problemów krytycznych.
-- [ ] Wyniki wydajności i wskaźniki Core Web Vitals spełniają przyjęte kryteria wydania projektu.
+- [x] Wyniki wydajności i wskaźniki Core Web Vitals spełniają przyjęte kryteria wydania projektu.
 
 ## 4. Treści i standardy KP_Code
 
