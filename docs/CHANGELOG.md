@@ -128,6 +128,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Corrected privacy and cookie disclosures to reflect actual form fields, storage keys, and consent-gated maps.
 - Corrected canonical, social, structured-data, and robots sitemap URLs to the current production domain.
 - Replaced the author's phone number in contact form guidance with instructions for the accepted format.
+- Corrected illustrative service descriptions and removed unsupported warranty, certification, and pricing claims.
 
 ### Build and Tooling
 
