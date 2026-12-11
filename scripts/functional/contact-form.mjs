@@ -83,7 +83,7 @@ const MESSAGES = {
 const FIELD_ERRORS = {
   nameMissing: "Podaj imię i nazwisko (min. 2 znaki).",
   phoneMissing: "Podaj numer telefonu.",
-  phoneFormat: "Podaj poprawny numer (np. 533 537 091 lub +48 533 537 091).",
+  phoneFormat: "Podaj 9-cyfrowy numer telefonu, opcjonalnie z prefiksem +48.",
   msgMissing: "Wpisz treść wiadomości.",
   consentMissing:
     "Wymagana jest zgoda na kontakt ze strony KP_Code Digital Studio w sprawie przesłanego zapytania.",

@@ -126,7 +126,7 @@ function initContactForm() {
     } else if (el === phoneInput) {
       if (validity.valueMissing) return "Podaj numer telefonu.";
       if (!isValidPLPhone(el.value.trim())) {
-        return "Podaj poprawny numer (np. 533 537 091 lub +48 533 537 091).";
+        return "Podaj 9-cyfrowy numer telefonu, opcjonalnie z prefiksem +48.";
       }
     } else if (el === msgInput) {
       if (validity.valueMissing) return "Wpisz treść wiadomości.";
