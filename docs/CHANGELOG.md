@@ -129,6 +129,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Corrected canonical, social, structured-data, and robots sitemap URLs to the current production domain.
 - Replaced the author's phone number in contact form guidance with instructions for the accepted format.
 - Corrected illustrative service descriptions and removed unsupported warranty, certification, and pricing claims.
+- Clarified that the project examples use illustrations and that the embedded map shows the project author's locality.
 
 ### Build and Tooling
 

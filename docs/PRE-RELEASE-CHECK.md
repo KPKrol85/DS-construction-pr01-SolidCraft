@@ -46,7 +46,7 @@
 - [x] Marki fikcyjne są jednoznacznie oznaczone, a informacje o autorstwie i demonstracyjnym charakterze projektu są prawidłowo przedstawione.
 - [x] Dane kontaktowe, przyciski CTA, treści FAQ i komunikaty dla użytkowników odpowiadają rzeczywistemu przeznaczeniu projektu.
 - [x] Nie występują niepotwierdzone deklaracje, fikcyjne kwalifikacje przedstawiane jako rzeczywiste ani wprowadzające w błąd opisy usług.
-- [ ] Informacje demonstracyjne i treści charakterystyczne dla projektu są spójne na wszystkich odpowiednich stronach.
+- [x] Informacje demonstracyjne i treści charakterystyczne dla projektu są spójne na wszystkich odpowiednich stronach.
 
 ## 5. Formularze i integracje
 
