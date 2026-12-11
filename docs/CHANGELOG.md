@@ -100,6 +100,8 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Prevented a rapid double-click or double-tap on a gallery thumbnail from closing the newly opened lightbox by ignoring backdrop dismissal for 350 ms after opening.
 - Corrected public disclosures about contact form submissions and how saved consent controls the Google Maps embed.
 - Restored native contact-form validation for required fields and consent whenever the enhanced submit handler is unavailable.
+- Validated Polish phone numbers consistently with and without JavaScript and preserved malformed input for correction.
+- Enforced a two-character minimum for trimmed contact names and required nonblank messages of up to 1000 characters.
 - Restored keyboard-accessible mobile navigation and visible page content when the main script fails.
 - Preserved reveal content without JavaScript while retaining progressive animations.
 - Restored Polish diacritics through six `latin-ext` font subsets.

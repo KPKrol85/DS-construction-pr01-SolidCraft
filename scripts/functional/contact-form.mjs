@@ -82,9 +82,11 @@ const MESSAGES = {
 
 const FIELD_ERRORS = {
   nameMissing: "Podaj imię i nazwisko (min. 2 znaki).",
+  nameTooShort: "Imię i nazwisko powinno mieć co najmniej 2 znaki.",
   phoneMissing: "Podaj numer telefonu.",
   phoneFormat: "Podaj 9-cyfrowy numer telefonu, opcjonalnie z prefiksem +48.",
   msgMissing: "Wpisz treść wiadomości.",
+  msgTooLong: "Wiadomość może mieć maksymalnie 1000 znaków.",
   consentMissing:
     "Wymagana jest zgoda na kontakt ze strony KP_Code Digital Studio w sprawie przesłanego zapytania.",
 };
@@ -102,6 +104,25 @@ const INCOMPLETE_PHONE = {
   raw: "53353709",
   formatted: "533 537 09",
 };
+
+const SUPPORTED_PHONES = [
+  VALID_INPUT.phone,
+  VALID_INPUT.formattedPhone,
+  `+48${VALID_INPUT.phone}`,
+  `+48 ${VALID_INPUT.phone}`,
+  `+48${VALID_INPUT.formattedPhone}`,
+  `+48 ${VALID_INPUT.formattedPhone}`,
+];
+
+const MALFORMED_PHONES = [
+  `${VALID_INPUT.phone}2`,
+  `+48 ${VALID_INPUT.formattedPhone}2`,
+  `+49 ${VALID_INPUT.formattedPhone}`,
+  `0048${VALID_INPUT.phone}`,
+  `48${VALID_INPUT.phone}`,
+  `+${VALID_INPUT.phone}`,
+  "533-537-091",
+];
 
 /* The optional service field: an empty default plus the six services, in the
    order of the home index. */
@@ -321,6 +342,7 @@ const contactFormScenarios = [
 
           const form = page.locator(FORM);
           const submit = page.locator(SUBMIT);
+          const phone = page.getByLabel("Telefon", { exact: true });
           assert(
             await page.locator("#kontakt-desc").isVisible(),
             "the contact purpose should be visible on direct entry",
@@ -349,6 +371,14 @@ const contactFormScenarios = [
             SUBMIT_PATH,
             "the form should post to its local action",
           );
+          for (const label of ["Imię i nazwisko", "Telefon", "Wiadomość"]) {
+            assert(
+              await page
+                .getByLabel(label, { exact: true })
+                .evaluate((el) => el.required),
+              `${label} should be required`,
+            );
+          }
 
           await submit.click();
           await assertFocusOn(page, "#f-name", "empty required fields");
@@ -369,6 +399,30 @@ const contactFormScenarios = [
               exact: true,
             })
             .check();
+
+          for (const value of SUPPORTED_PHONES) {
+            await phone.fill(value);
+            assert(
+              await phone.evaluate((el) => el.validity.valid),
+              `native validation should accept ${JSON.stringify(value)}`,
+            );
+          }
+          for (const value of [INCOMPLETE_PHONE.raw, ...MALFORMED_PHONES]) {
+            await phone.fill(value);
+            assert(
+              await phone.evaluate((el) => el.validity.patternMismatch),
+              `native validation should reject ${JSON.stringify(value)}`,
+            );
+          }
+          await submit.click();
+          await assertFocusOn(page, "#f-phone", "malformed phone number");
+          assertEqual(
+            submissions.length,
+            0,
+            "an invalid phone should block POST",
+          );
+
+          await phone.fill(VALID_INPUT.phone);
           const action = new URL(SUBMIT_PATH, baseURL).href;
           await Promise.all([page.waitForURL(action), submit.click()]);
           assertEqual(
@@ -917,6 +971,210 @@ const contactFormScenarios = [
             submissions.length,
             0,
             "an invalid form should not be submitted",
+          );
+        },
+      );
+    },
+  },
+
+  {
+    name: "contact-form-validates-and-formats-polish-phone-numbers",
+    async run({ browser, baseURL }) {
+      await withPage(
+        browser,
+        { baseURL, viewport: DESKTOP_VIEWPORT },
+        async ({ context, page }) => {
+          const submissions = await interceptSubmission(context, {
+            status: 200,
+          });
+          const initialisedAt = await openContactForm(page);
+          const phone = page.locator("#f-phone");
+          const submit = page.locator(SUBMIT);
+          const prefixedPhone = `+48 ${VALID_INPUT.formattedPhone}`;
+
+          await fillValidForm(page);
+          for (const value of SUPPORTED_PHONES) {
+            await phone.fill(value);
+            assertEqual(
+              await phone.inputValue(),
+              value.startsWith("+48")
+                ? prefixedPhone
+                : VALID_INPUT.formattedPhone,
+              `mask for ${JSON.stringify(value)}`,
+            );
+            assert(
+              await phone.evaluate((el) => el.validity.valid),
+              `masked ${JSON.stringify(value)} should satisfy native validation`,
+            );
+          }
+
+          await waitOutAntiSpamWindow(page, initialisedAt);
+          for (const value of MALFORMED_PHONES) {
+            const reason = `malformed phone ${JSON.stringify(value)}`;
+            await phone.fill(value);
+            assertEqual(
+              await phone.inputValue(),
+              value,
+              `${reason} during input`,
+            );
+
+            await submit.click();
+            await waitForNote(page, MESSAGES.validation.oneField, reason);
+            const state = await readFormState(page);
+            assertEqual(
+              state.values.phone,
+              value,
+              `${reason} after submission`,
+            );
+            assertEqual(state.invalid.phone, "true", `${reason} aria-invalid`);
+            assertVisibleError(
+              state.errors.phone,
+              FIELD_ERRORS.phoneFormat,
+              reason,
+            );
+            await assertFocusOn(page, "#f-phone", reason);
+            assertEqual(submissions.length, 0, `${reason} should block POST`);
+          }
+
+          await phone.fill("");
+          await phone.pressSequentially(`+48${VALID_INPUT.phone}`);
+          assertEqual(
+            await phone.inputValue(),
+            prefixedPhone,
+            "typed +48 number",
+          );
+          await submit.click();
+          await waitForNote(
+            page,
+            MESSAGES.success,
+            "submitting a typed +48 number",
+          );
+          assertEqual(
+            submissions.length,
+            1,
+            "the corrected phone should send one POST",
+          );
+          assertEqual(
+            new URLSearchParams(submissions[0].body).get("phone"),
+            prefixedPhone,
+            "the posted phone should keep its formatted +48 prefix",
+          );
+        },
+      );
+    },
+  },
+
+  {
+    name: "contact-form-validates-name-and-message-without-blur",
+    async run({ browser, baseURL }) {
+      await withPage(
+        browser,
+        { baseURL, viewport: DESKTOP_VIEWPORT },
+        async ({ context, page }) => {
+          const submissions = await interceptSubmission(context, {
+            status: 200,
+          });
+          const initialisedAt = await openContactForm(page);
+          const name = page.locator("#f-name");
+          const msg = page.locator("#f-msg");
+
+          await fillValidForm(page);
+          await name.fill(" A ");
+          await waitOutAntiSpamWindow(page, initialisedAt);
+          // requestSubmit keeps focus in the name field, bypassing blur trimming.
+          await page.locator(FORM).evaluate((el) => {
+            el.elements.namedItem("msg").value = " \t\n ";
+            el.requestSubmit();
+          });
+          await waitForNote(
+            page,
+            MESSAGES.validation.twoFields,
+            "padded name and blank message",
+          );
+
+          const blank = await readFormState(page);
+          assertEqual(
+            blank.values.name,
+            " A ",
+            "the name has not been trimmed by blur",
+          );
+          assertEqual(
+            blank.invalid.name,
+            "true",
+            "the short name should be marked invalid",
+          );
+          assertEqual(
+            blank.invalid.msg,
+            "true",
+            "the whitespace-only message should be marked invalid",
+          );
+          assertVisibleError(
+            blank.errors.name,
+            FIELD_ERRORS.nameTooShort,
+            "short name",
+          );
+          assertVisibleError(
+            blank.errors.msg,
+            FIELD_ERRORS.msgMissing,
+            "blank message",
+          );
+          await assertFocusOn(
+            page,
+            "#f-name",
+            "the first text validation error",
+          );
+          assertEqual(
+            submissions.length,
+            0,
+            "invalid text fields should block POST",
+          );
+
+          await name.fill("An");
+          await msg.focus();
+          // Setting the value directly exercises the enhanced maxlength check.
+          await msg.evaluate((el) => {
+            el.value = "a".repeat(1001);
+            el.form.requestSubmit();
+          });
+          await waitForNote(
+            page,
+            MESSAGES.validation.oneField,
+            "overlong message",
+          );
+          const overlong = await readFormState(page);
+          assertEqual(
+            overlong.invalid.msg,
+            "true",
+            "the overlong message should be marked invalid",
+          );
+          assertVisibleError(
+            overlong.errors.msg,
+            FIELD_ERRORS.msgTooLong,
+            "overlong message",
+          );
+          await assertFocusOn(page, "#f-msg", "the message length error");
+          assertEqual(
+            submissions.length,
+            0,
+            "an overlong message should block POST",
+          );
+
+          await msg.fill("a".repeat(1000));
+          await page.locator(SUBMIT).click();
+          await waitForNote(
+            page,
+            MESSAGES.success,
+            "message at the character limit",
+          );
+          assertEqual(
+            submissions.length,
+            1,
+            "a message at the limit should send one POST",
+          );
+          assertEqual(
+            new URLSearchParams(submissions[0].body).get("msg").length,
+            1000,
+            "the full message should be posted",
           );
         },
       );

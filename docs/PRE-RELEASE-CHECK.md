@@ -50,7 +50,7 @@
 
 ## 5. Formularze i integracje
 
-- [ ] Zaimplementowane formularze zawierają wymagane pola, etykiety i reguły walidacji.
+- [x] Zaimplementowane formularze zawierają wymagane pola, etykiety i reguły walidacji.
 - [ ] Wysyłanie formularzy, obsługa błędów i komunikaty potwierdzające działają prawidłowo.
 - [ ] Wymagane zgody dotyczące prywatności, mechanizmy antyspamowe i zabezpieczenia przed botami są poprawnie skonfigurowane.
 - [ ] Formularze kierują zgłoszenia do właściwego odbiorcy lub usługi.

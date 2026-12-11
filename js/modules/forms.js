@@ -89,27 +89,14 @@ function initContactForm() {
   };
 
   const formatPLPhone = (raw) => {
-    raw = String(raw || "");
-    const hasPlus48 = raw.trim().startsWith("+48");
-    let digits = raw.replace(/\D/g, "");
-    let prefix = "";
-    if (hasPlus48) {
-      if (digits.startsWith("48")) digits = digits.slice(2);
-      prefix = "+48 ";
-    }
-    digits = digits.slice(0, 9);
-    const g1 = digits.slice(0, 3);
-    const g2 = digits.slice(3, 6);
-    const g3 = digits.slice(6, 9);
-    const grouped = [g1, g2, g3].filter(Boolean).join(" ");
-    return (prefix + grouped).trim();
-  };
+    const hasPrefix = raw.startsWith("+48");
+    const national = hasPrefix ? raw.slice(3).replace(/^ /, "") : raw;
+    // Keep partial numbers grouped while the user is still typing.
+    if (!/^(?:[0-9]{3} ?){0,2}[0-9]{0,3}$/.test(national)) return raw;
 
-  const isValidPLPhone = (val) => {
-    const digits = String(val || "").replace(/\D/g, "");
-    if (digits.length === 9) return true;
-    if (digits.length === 11 && digits.startsWith("48")) return true;
-    return false;
+    const groups = national.replace(/ /g, "").match(/[0-9]{1,3}/g) || [];
+    if (hasPrefix) groups.unshift("+48");
+    return groups.join(" ");
   };
 
   /* Error message for one validated field, or "" when it is valid. The custom
@@ -117,20 +104,20 @@ function initContactForm() {
      value decides. */
   const fieldError = (el) => {
     el.setCustomValidity("");
-    const { validity } = el;
     if (el === nameInput) {
-      if (validity.valueMissing) return "Podaj imię i nazwisko (min. 2 znaki).";
-      if (validity.tooShort) {
+      const length = el.value.trim().length;
+      if (length === 0) return "Podaj imię i nazwisko (min. 2 znaki).";
+      if (length < el.minLength) {
         return "Imię i nazwisko powinno mieć co najmniej 2 znaki.";
       }
     } else if (el === phoneInput) {
-      if (validity.valueMissing) return "Podaj numer telefonu.";
-      if (!isValidPLPhone(el.value.trim())) {
+      if (el.validity.valueMissing) return "Podaj numer telefonu.";
+      if (el.validity.patternMismatch) {
         return "Podaj 9-cyfrowy numer telefonu, opcjonalnie z prefiksem +48.";
       }
     } else if (el === msgInput) {
-      if (validity.valueMissing) return "Wpisz treść wiadomości.";
-      if (validity.tooLong)
+      if (!el.value.trim()) return "Wpisz treść wiadomości.";
+      if (el.value.length > el.maxLength)
         return "Wiadomość może mieć maksymalnie 1000 znaków.";
     } else if (el === consentInput && !el.checked) {
       return "Wymagana jest zgoda na kontakt ze strony KP_Code Digital Studio w sprawie przesłanego zapytania.";
@@ -258,11 +245,7 @@ function initContactForm() {
         pendingPaste = null;
       }
 
-      if (t === phoneInput) {
-        applyPhoneMask();
-        const raw = phoneInput.value.trim();
-        if (raw === "" || isValidPLPhone(raw)) clearFieldError(phoneInput);
-      }
+      if (t === phoneInput) applyPhoneMask();
     },
     { signal },
   );
