@@ -1,13 +1,10 @@
-/* Consent-gated Google Maps embed scenario.
+/* Consent-gated Google Maps embed scenarios.
 
-   The shared footer renders a placeholder with a "Załaduj mapę" button, and
-   js/modules/map-consent.js inserts the Google iframe only after that click or
-   when `consent.maps` is already stored as "true". The scenario asserts the
-   contract at the request level, not only in the DOM: nothing is requested
-   from Google before consent, the iframe built after consent matches the
-   footer's data-map-src, the stored decision restores it on reload, clearing
-   that decision restores the placeholder on reload, and the click still loads
-   the map when localStorage throws.
+   The shared footer shows a static fallback when the map cannot initialize.
+   Once initialized, the map module inserts the iframe after the "Załaduj mapę"
+   click or when `consent.maps` is already stored as "true". The scenarios
+   verify that requests start only after consent and that loading still works
+   when consent is restored, cleared, or cannot be saved.
 
    No request reaches Google. Every context intercepts all off-origin requests
    before its first navigation and aborts them in the browser. The first
@@ -18,6 +15,7 @@
 import {
   AssertionError,
   DESKTOP_VIEWPORT,
+  MOBILE_VIEWPORT,
   assert,
   assertDeepEqual,
   assertEqual,
@@ -30,7 +28,12 @@ import {
 const ROUTE = "/cookies.html";
 const MAP = ".ft-map";
 const PLACEHOLDER = `${MAP} .map-placeholder`;
+const PLACEHOLDER_TEXT = `${PLACEHOLDER} .map-placeholder__text`;
 const LOAD_BUTTON_NAME = "Załaduj mapę";
+const FALLBACK_TEXT =
+  "Mapa wymaga JavaScriptu. Adres autora projektu znajdziesz w danych kontaktowych.";
+const CONSENT_TEXT =
+  "Mapa Google Maps jest treścią zewnętrzną. Kliknij, aby ją załadować.";
 const CONSENT_STORAGE_KEY = "consent.maps";
 const EMBED_URL_PREFIX = "https://www.google.com/maps/embed?";
 const BLOCKED_BY_CLIENT = "net::ERR_BLOCKED_BY_CLIENT";
@@ -217,6 +220,72 @@ function makeStorageUnavailable({ key, mode }) {
 const STORAGE_FAILURE_MODES = ["access-denied", "operations-throw"];
 
 const mapConsentScenarios = [
+  ...["js-disabled", "map-module-blocked"].map((mode) => ({
+    name: `map-consent-shows-fallback-with-${mode}`,
+    async run({ browser, baseURL }) {
+      const javaScriptEnabled = mode === "map-module-blocked";
+      await withPage(
+        browser,
+        {
+          baseURL,
+          viewport: MOBILE_VIEWPORT,
+          javaScriptEnabled,
+          preAcceptProjectBanner: false,
+        },
+        async ({ context, page }) => {
+          const log = await interceptOffOriginRequests(context, baseURL);
+          let scriptBlocked = false;
+          if (javaScriptEnabled) {
+            await context.route(
+              new URL("/js/modules/map-consent.js", baseURL).href,
+              (route) => {
+                scriptBlocked = true;
+                return route.abort("blockedbyclient");
+              },
+            );
+          }
+
+          const response = await page.goto(ROUTE);
+          assertEqual(response?.status(), 200, `${ROUTE} should be served`);
+          assertEqual(
+            scriptBlocked,
+            javaScriptEnabled,
+            `${mode} — blocked map module`,
+          );
+          await page.locator(MAP).scrollIntoViewIfNeeded();
+          assertEqual(
+            await loadButton(page).count(),
+            0,
+            `${mode} — no map button`,
+          );
+          const fallback = page.locator(PLACEHOLDER_TEXT);
+          assert(
+            await fallback.isVisible(),
+            `${mode} — the fallback should be visible`,
+          );
+          assertEqual(
+            await fallback.innerText(),
+            FALLBACK_TEXT,
+            `${mode} — fallback text`,
+          );
+          assert(
+            await page.locator(".ft-address").isVisible(),
+            `${mode} — the address should be visible`,
+          );
+          assertEqual(
+            await page.locator(`${MAP} iframe`).count(),
+            0,
+            `${mode} — no iframe`,
+          );
+          assertDeepEqual(
+            log.attempts,
+            [],
+            `${mode} — no off-origin request should be attempted`,
+          );
+        },
+      );
+    },
+  })),
   {
     name: "map-consent-gates-the-embed-and-honours-stored-consent",
     async run({ browser, baseURL }) {
@@ -265,6 +334,11 @@ const mapConsentScenarios = [
             `${BEFORE_CONSENT} — no off-origin request should be attempted`,
           );
           await assertGateClosed(page, `${BEFORE_CONSENT}, map area in view`);
+          assertEqual(
+            await page.locator(PLACEHOLDER_TEXT).innerText(),
+            CONSENT_TEXT,
+            `${BEFORE_CONSENT} — the interactive placeholder should explain the external map`,
+          );
 
           return src;
         },

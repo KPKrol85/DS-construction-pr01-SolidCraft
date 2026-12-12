@@ -62,18 +62,19 @@
         >
           <div class="map-placeholder" role="group" aria-live="polite">
             <p class="map-placeholder__text">
-              Mapa Google Maps jest treścią zewnętrzną. Kliknij, aby ją
-              załadować.
+              Mapa wymaga JavaScriptu. Adres autora projektu znajdziesz w danych
+              kontaktowych.
             </p>
-            <button type="button" class="btn btn--ghost map-load-btn">
-              Załaduj mapę
-            </button>
+            <template>
+              <p class="map-placeholder__text">
+                Mapa Google Maps jest treścią zewnętrzną. Kliknij, aby ją
+                załadować.
+              </p>
+              <button type="button" class="btn btn--ghost map-load-btn">
+                Załaduj mapę
+              </button>
+            </template>
           </div>
-          <noscript
-            ><p>
-              Mapa wymaga JavaScript. Adres autora projektu podano poniżej.
-            </p></noscript
-          >
         </div>
         <address class="ft-address">
           <p>KP_Code Digital Studio</p>

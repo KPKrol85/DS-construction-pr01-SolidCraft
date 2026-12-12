@@ -6,11 +6,11 @@ function initMapConsent() {
 
   const mapSrc = mapContainer.dataset.mapSrc;
   const placeholder = mapContainer.querySelector(".map-placeholder");
-  const loadBtn = mapContainer.querySelector(".map-load-btn");
+  if (!mapSrc || !placeholder) return;
   const storageKey = "consent.maps";
 
   const loadMap = () => {
-    if (!mapSrc || mapContainer.querySelector("iframe")) return;
+    if (mapContainer.querySelector("iframe")) return;
 
     const iframe = document.createElement("iframe");
     iframe.title =
@@ -20,22 +20,28 @@ function initMapConsent() {
     iframe.setAttribute("allowfullscreen", "");
     iframe.src = mapSrc;
 
-    if (placeholder) placeholder.remove();
     mapContainer.appendChild(iframe);
+    placeholder.remove();
   };
 
   try {
-    if (localStorage.getItem(storageKey) === "true") loadMap();
+    if (localStorage.getItem(storageKey) === "true") {
+      loadMap();
+      return;
+    }
   } catch {}
 
-  if (loadBtn) {
-    loadBtn.addEventListener("click", () => {
-      try {
-        localStorage.setItem(storageKey, "true");
-      } catch {}
-      loadMap();
-    });
-  }
+  const controls = placeholder.querySelector("template")?.content;
+  const loadBtn = controls?.querySelector(".map-load-btn");
+  if (!loadBtn) return;
+
+  loadBtn.addEventListener("click", () => {
+    try {
+      localStorage.setItem(storageKey, "true");
+    } catch {}
+    loadMap();
+  });
+  placeholder.replaceChildren(controls);
 }
 
 export { initMapConsent };
