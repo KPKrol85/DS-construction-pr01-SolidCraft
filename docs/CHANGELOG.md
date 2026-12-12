@@ -73,6 +73,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Renamed the legal pages and the `oferta/` service pages to English paths under `services/`, updating navigation, metadata, PWA shortcuts, and QA routes, and redirecting every legacy Polish URL to its new canonical page through direct 301 rules.
 - Replaced the project author's retired email address across the site, README, and license, removed links to the retired author website, and standardized author metadata as KP_Code Digital Studio.
 - Removed the free 24–48-hour quotation promise from the home hero and the Google icon from the sample testimonial rating, so illustrative content no longer suggests a binding offer or a real review source.
+- Updated the KP_Code Digital Studio contact email to `studio@kpcode.pl` across the site, README, and license.
 
 ### Fixed
 

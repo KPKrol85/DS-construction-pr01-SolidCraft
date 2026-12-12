@@ -199,7 +199,7 @@ Repozytorium nie zawiera zapisanych wyników pomiarów wydajności.
 
 Projekt jest objęty licencją **Własnościowa Licencja Projektu KP_CODE (wersja 1.0)** — pełna treść znajduje się w pliku [`LICENSE.md`](LICENSE.md). Pole `license` w `package.json` ma wartość `SEE LICENSE IN LICENSE.md`.
 
-Projekt nie jest oprogramowaniem open source. Wykorzystanie komercyjne, redystrybucja, publiczne wdrożenie oraz wykorzystanie projektu jako szablonu wymagają uprzedniej, pisemnej zgody właściciela praw: **kpkrol85@gmail.com**.
+Projekt nie jest oprogramowaniem open source. Wykorzystanie komercyjne, redystrybucja, publiczne wdrożenie oraz wykorzystanie projektu jako szablonu wymagają uprzedniej, pisemnej zgody właściciela praw: **studio@kpcode.pl**.
 
 ### Atrybucje
 
@@ -405,7 +405,7 @@ The repository contains no recorded performance measurement results.
 
 The project is covered by the **KP_CODE Proprietary Project License (version 1.0)** — the full text is available in the [`LICENSE.md`](LICENSE.md) file. The `license` field in `package.json` is set to `SEE LICENSE IN LICENSE.md`.
 
-The project is not open-source software. Commercial use, redistribution, public deployment, and use of the project as a template require prior written permission from the copyright owner: **kpkrol85@gmail.com**.
+The project is not open-source software. Commercial use, redistribution, public deployment, and use of the project as a template require prior written permission from the copyright owner: **studio@kpcode.pl**.
 
 ### Attributions
 
