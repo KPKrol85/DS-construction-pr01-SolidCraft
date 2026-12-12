@@ -211,10 +211,13 @@ async function openContactForm(
   return Date.now();
 }
 
-async function fillValidForm(page, { consent = true } = {}) {
+async function fillValidForm(
+  page,
+  { consent = true, message = VALID_INPUT.msg } = {},
+) {
   await page.locator("#f-name").fill(VALID_INPUT.name);
   await page.locator("#f-phone").fill(VALID_INPUT.phone);
-  await page.locator("#f-msg").fill(VALID_INPUT.msg);
+  await page.locator("#f-msg").fill(message);
   await page.locator("#f-consent").setChecked(consent);
 }
 
@@ -737,7 +740,7 @@ const contactFormScenarios = [
     },
   },
   {
-    name: "contact-form-message-length-resets-on-both-anti-spam-paths",
+    name: "contact-form-rejects-a-filled-honeypot",
     async run({ browser, baseURL }) {
       await withPage(
         browser,
@@ -746,35 +749,31 @@ const contactFormScenarios = [
           const submissions = await interceptSubmission(context, {
             status: 200,
           });
-          await openContactForm(page);
-          for (const spam of ["honeypot", "links"]) {
-            await page.locator("#f-msg").fill("a".repeat(1000));
-            await assertMessageLength(page, 0, LIMIT_NOTICE);
-            if (spam === "honeypot") {
-              await page.locator('input[name="bot-field"]').evaluate((el) => {
-                el.value = "bot";
-              });
-            } else {
-              await page
-                .locator("#f-msg")
-                .fill(
-                  "https://example.com https://example.org " + "a".repeat(962),
-                );
-            }
-            await page.locator(FORM).evaluate((el) => el.requestSubmit());
-            await assertMessageLength(page, 1000);
-            assertEqual(
-              await page.locator("#f-msg").inputValue(),
-              "",
-              `${spam} resets the value`,
-            );
-            assertEqual(
-              await page.locator(NOTE).textContent(),
-              "",
-              `${spam} stays silent`,
-            );
-          }
-          assertEqual(submissions.length, 0, "anti-spam paths never submit");
+          const initialisedAt = await openContactForm(page);
+          await fillValidForm(page, { message: "a".repeat(1000) });
+          await assertMessageLength(page, 0, LIMIT_NOTICE);
+          await page.locator('input[name="bot-field"]').evaluate((el) => {
+            el.value = "bot";
+          });
+          await waitOutAntiSpamWindow(page, initialisedAt);
+          await page.locator(SUBMIT).click();
+
+          await assertMessageLength(page, 1000);
+          assertEqual(
+            await page.locator("#f-msg").inputValue(),
+            "",
+            "a filled honeypot should reset the message",
+          );
+          assertEqual(
+            await page.locator(NOTE).textContent(),
+            "",
+            "honeypot rejection should stay silent",
+          );
+          assertEqual(
+            submissions.length,
+            0,
+            "a filled honeypot should block POST",
+          );
         },
       );
     },
@@ -1389,6 +1388,11 @@ const contactFormScenarios = [
             "contact",
             "the posted body should carry the Netlify form name",
           );
+          assertDeepEqual(
+            body.getAll("bot-field"),
+            [""],
+            "the posted body should carry one empty Netlify honeypot field",
+          );
           assertEqual(
             body.get("name"),
             VALID_INPUT.name,
@@ -1461,6 +1465,45 @@ const contactFormScenarios = [
       );
     },
   },
+
+  ...[
+    {
+      name: "contact-form-submits-a-message-with-multiple-urls",
+      message:
+        "Proszę o wycenę strony podobnej do https://example.com/portfolio i https://example.org/projekty.",
+    },
+    {
+      name: "contact-form-submits-a-message-with-previously-blocked-keywords",
+      message:
+        "Potrzebuję strony edukacyjnej z przykładami reklam dotyczących haseł Viagra, Bitcoin i casino.",
+    },
+  ].map(({ name, message }) => ({
+    name,
+    async run({ browser, baseURL }) {
+      await withPage(
+        browser,
+        { baseURL, viewport: DESKTOP_VIEWPORT },
+        async ({ context, page }) => {
+          const submissions = await interceptSubmission(context, {
+            status: 200,
+          });
+          const initialisedAt = await openContactForm(page);
+
+          await fillValidForm(page, { message });
+          await waitOutAntiSpamWindow(page, initialisedAt);
+          await page.locator(SUBMIT).click();
+          await waitForNote(page, MESSAGES.success, name);
+
+          assertEqual(submissions.length, 1, "the form should send one POST");
+          assertDeepEqual(
+            new URLSearchParams(submissions[0].body).getAll("msg"),
+            [message],
+            "the posted body should contain the complete message once",
+          );
+        },
+      );
+    },
+  })),
 
   {
     name: "contact-form-reports-a-failed-submission",

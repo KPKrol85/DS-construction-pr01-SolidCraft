@@ -18,7 +18,7 @@ Adres skonfigurowany jako `homepage` w `package.json` oraz jako adres kanoniczny
 
 - Wielostronicowa nawigacja ze wspólnym nagłówkiem z `partials/header.html`: rozwijane podmenu oferty, wersja mobilna (`aria-expanded`, obsługa klawiatury) i podświetlanie aktywnej sekcji (scroll spy).
 - Formularz kontaktowy z `novalidate` i własną warstwą walidacji: maska i weryfikacja polskiego numeru telefonu, komunikaty błędów powiązane przez `aria-describedby`, `aria-invalid` oraz obszar statusu `role="status"`.
-- Ochrona antyspamowa formularza: ukryte pole honeypot (`bot-field`), odrzucenie zgłoszeń wysłanych w mniej niż 2 sekundy z zachowaniem wpisanych danych, heurystyka treści i limit czasu wysyłki 10 s.
+- Formularz zawiera ukryte pole honeypot (`bot-field`). Skrypt blokuje wysyłkę przez pierwsze 2 sekundy od inicjalizacji formularza, zachowując wpisane dane. Limit czasu żądania wynosi 10 s.
 - Lightbox dla kart oferty i galerii realizacji: `role="dialog"`, `aria-modal`, obsługa Enter/Spacji, Escape, strzałek, pułapka fokusa i przywrócenie fokusa do elementu wywołującego.
 - Przełącznik motywu jasny/ciemny z rozstrzygnięciem motywu przed renderem (`js/theme-init.js`) i zapisem preferencji w `localStorage`.
 - Modal informacyjny o demonstracyjnym charakterze serwisu: pułapka fokusa, obsługa Escape, blokada przewijania i praca również przy niedostępnym `localStorage`.
@@ -224,7 +224,7 @@ The address configured as `homepage` in `package.json` and as the canonical URL 
 
 - Multi-page navigation with a shared header from `partials/header.html`: offer dropdown, a mobile variant (`aria-expanded`, keyboard support), and active-section highlighting (scroll spy).
 - Contact form with `novalidate` and its own validation layer: Polish phone number masking and validation, error messages linked through `aria-describedby`, `aria-invalid`, and a `role="status"` message area.
-- Form anti-spam protection: hidden honeypot field (`bot-field`), rejection of submissions sent in under 2 seconds while preserving the entered data, content heuristics, and a 10 s submission timeout.
+- The form includes a hidden honeypot field (`bot-field`). The script blocks submission during the first 2 seconds after form initialization and preserves the entered data. Submission requests have a 10 s timeout.
 - Lightbox for offer cards and the project gallery: `role="dialog"`, `aria-modal`, Enter/Space activation, Escape, arrow navigation, focus trap, and focus restore to the triggering element.
 - Light/dark theme toggle with pre-render theme resolution (`js/theme-init.js`) and preference persistence in `localStorage`.
 - Informational modal about the demonstrational nature of the site: focus trap, Escape handling, scroll lock, and correct behavior when `localStorage` is unavailable.

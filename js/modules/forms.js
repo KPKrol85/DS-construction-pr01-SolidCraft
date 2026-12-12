@@ -39,11 +39,6 @@ function initContactForm() {
 
   const startedAt = Date.now();
   const isTooFast = () => Date.now() - startedAt < 2000;
-  const looksSpammy = (text) => {
-    const t = String(text || "").toLowerCase();
-    const links = (t.match(/https?:\/\//g) || []).length;
-    return links >= 2 || /viagra|bitcoin|casino/.test(t);
-  };
 
   const setBusy = (busy) => {
     form.setAttribute("aria-busy", busy ? "true" : "false");
@@ -299,10 +294,7 @@ function initContactForm() {
       e.preventDefault();
       if (submitting) return;
 
-      if (
-        (hpInput && hpInput.value.trim() !== "") ||
-        looksSpammy(msgInput?.value)
-      ) {
+      if (hpInput && hpInput.value.trim() !== "") {
         form.reset();
         return;
       }
