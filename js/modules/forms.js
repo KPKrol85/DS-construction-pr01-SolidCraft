@@ -10,6 +10,7 @@ function initContactForm() {
   const note = form.querySelector(".form-note");
   const btnSubmit = form.querySelector('button[type="submit"]');
   const hpInput = form.querySelector('input[name="bot-field"]');
+  const serviceInput = form.querySelector("#f-service");
   const nameInput = form.querySelector("#f-name");
   const phoneInput = form.querySelector("#f-phone");
   const msgInput = form.querySelector("#f-msg");
@@ -40,9 +41,18 @@ function initContactForm() {
   const startedAt = Date.now();
   const isTooFast = () => Date.now() - startedAt < 2000;
 
-  const setBusy = (busy) => {
+  const submissionControls = [
+    serviceInput,
+    nameInput,
+    phoneInput,
+    msgInput,
+    consentInput,
+    btnSubmit,
+  ].filter(Boolean);
+  let submitting = false;
+  const setBusy = (busy, controls) => {
     form.setAttribute("aria-busy", busy ? "true" : "false");
-    if (btnSubmit) btnSubmit.disabled = !!busy;
+    for (const control of controls) control.disabled = busy;
   };
 
   const showNote = (msg, ok = false) => {
@@ -253,6 +263,8 @@ function initContactForm() {
   form.addEventListener(
     "blur",
     (e) => {
+      // Disabling a focused field can trigger blur after serialization.
+      if (submitting) return;
       const t = e.target;
       if (t.matches('input[type="text"], textarea')) {
         const before = t.value;
@@ -280,7 +292,6 @@ function initContactForm() {
     { signal },
   );
 
-  let submitting = false;
   signal.addEventListener(
     "abort",
     () => {
@@ -310,27 +321,31 @@ function initContactForm() {
         return;
       }
 
-      submitting = true;
-      // Disabling the focused submit button drops focus to <body>.
-      const submitHadFocus =
-        !!btnSubmit && document.activeElement === btnSubmit;
-      setBusy(true);
-      showNote("Wysyłanie…", true);
-
+      const previousFocus = document.activeElement;
+      // Only restore controls that this submission disables.
+      const enabledControls = submissionControls.filter(
+        (control) => !control.disabled,
+      );
+      const focusToRestore = enabledControls.includes(previousFocus)
+        ? previousFocus
+        : null;
       const submitUrl = form.getAttribute("action") || "/";
       const timeoutMs = 10000;
       const fetchController = new AbortController();
-      const timeoutId = window.setTimeout(
-        () => fetchController.abort(),
-        timeoutMs,
-      );
-
+      let timeoutId;
       let failed = false;
+      submitting = true;
       try {
+        // FormData excludes disabled fields.
+        const body = encodeForm(form);
+        setBusy(true, enabledControls);
+        showNote("Wysyłanie…", true);
+        timeoutId = window.setTimeout(() => fetchController.abort(), timeoutMs);
+
         const response = await fetch(submitUrl, {
           method: "POST",
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: encodeForm(form),
+          body,
           signal: fetchController.signal,
         });
 
@@ -346,7 +361,6 @@ function initContactForm() {
           "Wiadomość została wysłana przez formularz do KP_Code Digital Studio. Dziękujemy za kontakt z autorem projektu SolidCraft.",
           true,
         );
-        note?.focus?.();
       } catch (err) {
         failed = true;
         if (isDev) console.error(err);
@@ -356,17 +370,17 @@ function initContactForm() {
         showNote(message, false);
       } finally {
         window.clearTimeout(timeoutId);
-        setBusy(false);
+        setBusy(false, enabledControls);
         submitting = false;
-        // After a failure, hand focus back to the re-enabled button for a
-        // retry, unless the user moved it elsewhere while the request ran.
+        // Disabling a focused control can move focus to <body>. Leave any
+        // new focus target the user chose during the request in place.
         const active = document.activeElement;
+        const focusTarget = failed ? focusToRestore : note;
         if (
-          failed &&
-          submitHadFocus &&
-          (!active || active === document.body || active === btnSubmit)
+          focusTarget &&
+          (!active || active === document.body || active === previousFocus)
         ) {
-          btnSubmit.focus({ preventScroll: true });
+          focusTarget.focus({ preventScroll: failed });
         }
       }
     },

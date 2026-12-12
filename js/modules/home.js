@@ -37,7 +37,7 @@ function initHomeHelpers() {
   );
 
   const selectService = (service) => {
-    if (!serviceField || !service) return;
+    if (!serviceField || !service || serviceField.disabled) return;
     const known = [...serviceField.options].some(
       (option) => option.value === service,
     );
@@ -52,8 +52,8 @@ function initHomeHelpers() {
     cleanUrlKeepHash();
   })();
 
-  /* Home index image links keep their plain href="#kontakt"; activating one
-     (pointer or keyboard, both fire click) selects its service first. */
+  /* Home index image links keep their plain href="#kontakt". Activation by
+     pointer or keyboard selects the service when the field is enabled. */
   document.querySelector("#oferta-grid")?.addEventListener(
     "click",
     (e) => {

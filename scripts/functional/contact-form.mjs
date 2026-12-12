@@ -13,6 +13,7 @@
    harness fails any scenario that issues an off-origin request. */
 
 import {
+  ANTI_SPAM_WINDOW_MS,
   AssertionError,
   DESKTOP_VIEWPORT,
   MOBILE_VIEWPORT,
@@ -30,6 +31,7 @@ const FORM = "section#kontakt .form";
 const NOTE = `${FORM} .form-note`;
 const SUBMIT = `${FORM} button[type="submit"]`;
 const SUBMIT_PATH = "/thank-you.html";
+const PRIVACY_LINK = "#privacy-note a";
 const MSG_REMAINING = "#f-msg-remaining";
 const MSG_NOTICE = "#f-msg-notice";
 const LIMIT_NOTICE = "Osiągnięto limit 1000 znaków.";
@@ -75,11 +77,13 @@ const MESSAGES = {
     allFields: "Popraw 4 pola formularza.",
   },
   tooFast: "Odczekaj chwilę i spróbuj ponownie.",
+  sending: "Wysyłanie…",
   success:
     "Wiadomość została wysłana przez formularz do KP_Code Digital Studio. Dziękujemy za kontakt z autorem projektu SolidCraft.",
   staticConfirmation:
     "Formularz kontaktowy służy do przesyłania zapytań do KP_Code Digital Studio, autora projektu SolidCraft.",
   failure: "Nie udało się wysłać formularza. Spróbuj ponownie.",
+  timeout: "Przekroczono limit czasu. Spróbuj ponownie.",
 };
 
 const FIELD_ERRORS = {
@@ -155,9 +159,9 @@ async function readServiceState(page) {
   }, SERVICE_FIELD);
 }
 
-/* Records every POST and answers submissions locally. A successful POST
-   serves the same static page as a regular GET. */
-async function interceptSubmission(context, { status }) {
+/* Records every POST and answers submissions locally. A deferred status holds
+   the response. A custom responder can simulate failures outside HTTP. */
+async function interceptSubmission(context, { status, respond }) {
   const submissions = [];
 
   context.on("request", (request) => {
@@ -177,13 +181,19 @@ async function interceptSubmission(context, { status }) {
       return;
     }
 
-    if (status === 200) {
+    if (respond) {
+      await respond(route);
+      return;
+    }
+
+    const responseStatus = await status;
+    if (responseStatus === 200) {
       await route.fulfill({ response: await context.request.get(SUBMIT_PATH) });
       return;
     }
 
     await route.fulfill({
-      status,
+      status: responseStatus,
       contentType: "text/html; charset=utf-8",
       body: "<!doctype html><title>Intercepted submission</title>",
     });
@@ -240,6 +250,11 @@ async function readFormState(page) {
     return {
       busy: form.getAttribute("aria-busy"),
       submitDisabled: form.querySelector('button[type="submit"]').disabled,
+      disabledFields: [
+        ...form.querySelectorAll(
+          "input:disabled, select:disabled, textarea:disabled",
+        ),
+      ].map((el) => el.id),
       note: {
         text: (note.textContent || "").trim(),
         ok: note.classList.contains("is-ok"),
@@ -288,6 +303,29 @@ async function waitForNote(page, expected, context) {
       `${context} — expected the status region to read ${JSON.stringify(expected)}, it reads ${JSON.stringify((actual || "").trim())}`,
     );
   }
+}
+
+async function assertFailedSubmission(page, before, message) {
+  await waitForNote(page, message, "a failed submission");
+  const state = await readFormState(page);
+  assert(state.note.err, "the failure message should be styled as an error");
+  assertEqual(
+    state.busy,
+    "false",
+    "a failed submission should stop being busy",
+  );
+  assertEqual(
+    state.submitDisabled,
+    before.submitDisabled,
+    "submit button state after failure",
+  );
+  assertDeepEqual(
+    state.disabledFields,
+    before.disabledFields,
+    "disabled fields after failure",
+  );
+  assertDeepEqual(state.values, before.values, "field values after failure");
+  await assertMessageLength(page, 1000 - before.values.msg.length);
 }
 
 function assertVisibleError(error, expected, context) {
@@ -1401,20 +1439,43 @@ const contactFormScenarios = [
         browser,
         { baseURL, viewport: DESKTOP_VIEWPORT },
         async ({ context, page }) => {
+          const response = Promise.withResolvers();
           const submissions = await interceptSubmission(context, {
-            status: 200,
+            status: response.promise,
           });
           const initialisedAt = await openContactForm(page);
 
           await fillValidForm(page);
           await waitOutAntiSpamWindow(page, initialisedAt);
-          await page.locator(SUBMIT).click();
+          try {
+            await page.locator(SUBMIT).click();
+            await waitForNote(page, MESSAGES.sending, "a pending submission");
+            const pending = await readFormState(page);
+            assertEqual(pending.busy, "true", "pending submission busy state");
+            assert(
+              pending.submitDisabled,
+              "the submit button should be disabled",
+            );
+            assertDeepEqual(
+              pending.disabledFields,
+              ["f-service", "f-name", "f-phone", "f-msg", "f-consent"],
+              "all editable fields should be disabled while the request is pending",
+            );
+
+            // requestSubmit still dispatches submit when the button is disabled.
+            await page.locator(FORM).evaluate((form) => {
+              form.requestSubmit();
+              form.requestSubmit();
+            });
+          } finally {
+            response.resolve(200);
+          }
           await waitForNote(page, MESSAGES.success, "a valid submission");
 
           assertEqual(
             submissions.length,
             1,
-            "a valid submission should send exactly one request",
+            "repeated submission attempts should only send one request",
           );
 
           const [submission] = submissions;
@@ -1435,41 +1496,18 @@ const contactFormScenarios = [
             "the form should post url-encoded data",
           );
 
-          const body = new URLSearchParams(submission.body);
-          assertEqual(
-            body.get("form-name"),
-            "contact",
-            "the posted body should carry the Netlify form name",
-          );
           assertDeepEqual(
-            body.getAll("bot-field"),
-            [""],
-            "the posted body should carry one empty Netlify honeypot field",
-          );
-          assertEqual(
-            body.get("name"),
-            VALID_INPUT.name,
-            "the posted body should carry the entered name",
-          );
-          assertEqual(
-            body.get("phone"),
-            VALID_INPUT.formattedPhone,
-            "the posted body should carry the masked phone number",
-          );
-          assertEqual(
-            body.get("msg"),
-            VALID_INPUT.msg,
-            "the posted body should carry the entered message",
-          );
-          assertEqual(
-            body.get("consent"),
-            "yes",
-            "the posted body should carry the consent value",
-          );
-          assertDeepEqual(
-            body.getAll("usluga"),
-            [""],
-            "an unchosen service should post one empty usluga value",
+            [...new URLSearchParams(submission.body)],
+            [
+              ["form-name", "contact"],
+              ["bot-field", ""],
+              ["usluga", ""],
+              ["name", VALID_INPUT.name],
+              ["phone", VALID_INPUT.formattedPhone],
+              ["msg", VALID_INPUT.msg],
+              ["consent", "yes"],
+            ],
+            "the POST should carry all fields as serialized before disabling them",
           );
 
           const state = await readFormState(page);
@@ -1479,25 +1517,10 @@ const contactFormScenarios = [
             "the success message should be styled as a success",
           );
           await assertMessageLength(page, 1000);
-          assertEqual(
-            state.values.name,
-            "",
-            "a successful submission should reset the name field",
-          );
-          assertEqual(
-            state.values.phone,
-            "",
-            "a successful submission should reset the phone field",
-          );
-          assertEqual(
-            state.values.msg,
-            "",
-            "a successful submission should reset the message field",
-          );
-          assertEqual(
-            state.values.consent,
-            false,
-            "a successful submission should reset the consent box",
+          assertDeepEqual(
+            state.values,
+            { service: "", name: "", phone: "", msg: "", consent: false },
+            "a successful submission should reset the form fields",
           );
           assertEqual(
             state.busy,
@@ -1509,9 +1532,14 @@ const contactFormScenarios = [
             false,
             "the submit button should be usable again after a successful submission",
           );
+          assertDeepEqual(
+            state.disabledFields,
+            [],
+            "the fields should be editable again after a successful submission",
+          );
           await assertFocusOn(
             page,
-            `${FORM} .form-note`,
+            NOTE,
             "a successful submission should move focus to the status region",
           );
         },
@@ -1572,9 +1600,10 @@ const contactFormScenarios = [
 
           await fillValidForm(page);
           await page.locator(SERVICE_FIELD).selectOption("Hydraulika");
+          const before = await readFormState(page);
           await waitOutAntiSpamWindow(page, initialisedAt);
           await page.locator(SUBMIT).click();
-          await waitForNote(page, MESSAGES.failure, "a rejected submission");
+          await assertFailedSubmission(page, before, MESSAGES.failure);
 
           assertEqual(
             submissions.length,
@@ -1587,47 +1616,152 @@ const contactFormScenarios = [
             "the attempted submission should carry the chosen service",
           );
 
-          const state = await readFormState(page);
-
-          assert(
-            state.note.err,
-            "the failure message should be styled as an error",
-          );
-          await assertMessageLength(page, 1000 - VALID_INPUT.msg.length);
-          assertEqual(
-            state.values.service,
-            "Hydraulika",
-            "a failed submission should keep the chosen service",
-          );
-          assertEqual(
-            state.values.name,
-            VALID_INPUT.name,
-            "a failed submission should keep the entered name",
-          );
-          assertEqual(
-            state.values.msg,
-            VALID_INPUT.msg,
-            "a failed submission should keep the entered message",
-          );
-          assertEqual(
-            state.values.consent,
-            true,
-            "a failed submission should keep the given consent",
-          );
-          assertEqual(
-            state.busy,
-            "false",
-            "the form should leave its busy state after a failed submission",
-          );
-          assertEqual(
-            state.submitDisabled,
-            false,
-            "the submit button should be usable again after a failed submission",
-          );
           await assertFocusOn(
             page,
             SUBMIT,
             "a failed submission should return focus to the re-enabled submit button",
+          );
+        },
+      );
+    },
+  },
+
+  {
+    name: "contact-form-restores-controls-after-network-failure",
+    async run({ browser, baseURL }) {
+      await withPage(
+        browser,
+        { baseURL, viewport: DESKTOP_VIEWPORT },
+        async ({ context, page }) => {
+          const response = Promise.withResolvers();
+          const submissions = await interceptSubmission(context, {
+            respond: async (route) => {
+              await response.promise;
+              await route.abort("failed");
+            },
+          });
+          const initialisedAt = await openContactForm(page);
+          await fillValidForm(page);
+          const service = page.locator(SERVICE_FIELD);
+          await service.selectOption("Hydraulika");
+          await service.evaluate((el) => {
+            el.disabled = true;
+          });
+          const before = await readFormState(page);
+          await waitOutAntiSpamWindow(page, initialisedAt);
+
+          try {
+            await page.locator(SUBMIT).click();
+            await waitForNote(page, MESSAGES.sending, "a pending submission");
+            await page.locator(PRIVACY_LINK).focus();
+          } finally {
+            response.resolve();
+          }
+
+          await assertFailedSubmission(page, before, MESSAGES.failure);
+          assertEqual(
+            submissions.length,
+            1,
+            "one POST should reach the interceptor",
+          );
+          assertEqual(
+            new URLSearchParams(submissions[0].body).has("usluga"),
+            false,
+            "a field that was disabled before submission should stay out of the payload",
+          );
+          await assertFocusOn(
+            page,
+            PRIVACY_LINK,
+            "network failure should respect moved focus",
+          );
+        },
+      );
+    },
+  },
+
+  {
+    name: "contact-form-restores-controls-after-timeout-and-allows-retry",
+    async run({ browser, baseURL }) {
+      await withPage(
+        browser,
+        { baseURL, viewport: DESKTOP_VIEWPORT },
+        async ({ context, page }) => {
+          const retryResponse = Promise.withResolvers();
+          let retrying = false;
+          const submissions = await interceptSubmission(context, {
+            respond: async (route) => {
+              // Leave the first request paused until the browser aborts it.
+              if (!retrying) return;
+              await retryResponse.promise;
+              await route.fulfill({ status: 200 });
+            },
+          });
+          await page.clock.install();
+          await openContactForm(page);
+          await fillValidForm(page);
+          await page.clock.fastForward(ANTI_SPAM_WINDOW_MS);
+
+          const nameField = page.locator("#f-name");
+          await nameField.fill(`  ${VALID_INPUT.name}  `);
+          const before = await readFormState(page);
+          const action = new URL(SUBMIT_PATH, baseURL).href;
+          const isSubmission = (request) =>
+            request.method() === "POST" && request.url() === action;
+          await Promise.all([
+            page.waitForRequest(isSubmission, { timeout: 5000 }),
+            nameField.press("Enter"),
+          ]);
+          await waitForNote(page, MESSAGES.sending, "a stalled submission");
+          await Promise.all([
+            page.waitForEvent("requestfailed", {
+              predicate: isSubmission,
+              timeout: 5000,
+            }),
+            page.clock.fastForward(10_000),
+          ]);
+
+          await assertFailedSubmission(page, before, MESSAGES.timeout);
+          assertEqual(
+            submissions.length,
+            1,
+            "a timeout should not send another POST",
+          );
+          assertEqual(
+            new URLSearchParams(submissions[0].body).get("name"),
+            before.values.name,
+            "keyboard submission should serialize the name before disabling it",
+          );
+          await assertFocusOn(
+            page,
+            "#f-name",
+            "a timed-out keyboard submit should restore field focus",
+          );
+
+          const message = "Ponowienie zapytania po upływie limitu czasu.";
+          await page.locator("#f-msg").fill(message);
+          try {
+            retrying = true;
+            await page.locator(SUBMIT).click();
+            await waitForNote(page, MESSAGES.sending, "a pending retry");
+            await page.locator(PRIVACY_LINK).focus();
+          } finally {
+            retryResponse.resolve();
+          }
+          await waitForNote(page, MESSAGES.success, "a successful retry");
+          assertEqual(
+            submissions.length,
+            2,
+            "retry should send one fresh POST",
+          );
+          assertEqual(
+            new URLSearchParams(submissions[1].body).get("msg"),
+            message,
+            "the retry should submit the edited message",
+          );
+          await assertFocusOn(
+            page,
+            PRIVACY_LINK,
+            "success should respect moved focus",
           );
         },
       );
@@ -1830,21 +1964,42 @@ const contactFormScenarios = [
         browser,
         { baseURL, viewport: DESKTOP_VIEWPORT },
         async ({ context, page }) => {
+          const response = Promise.withResolvers();
           const submissions = await interceptSubmission(context, {
-            status: 200,
+            status: response.promise,
           });
           const initialisedAt = await openContactForm(page, {
-            route: "/index.html?usluga=Łazienki#kontakt",
+            route: "/index.html?usluga=Łazienki",
           });
+          const service = page.locator(SERVICE_FIELD);
+          const cta = page.locator(
+            '#oferta-grid a[data-usluga="Kafelkowanie"]',
+          );
 
           await fillValidForm(page);
           await waitOutAntiSpamWindow(page, initialisedAt);
-          await page.locator(SUBMIT).click();
-          await waitForNote(
-            page,
-            MESSAGES.success,
-            "a submission with a prefilled service",
-          );
+          try {
+            await page.locator(SUBMIT).click();
+            await waitForNote(page, MESSAGES.sending, "a pending submission");
+            assert(
+              await service.isDisabled(),
+              "the service field should be disabled",
+            );
+            await cta.click();
+            await page.waitForURL("**/index.html#kontakt", { timeout: 5000 });
+            assertEqual(
+              await service.inputValue(),
+              "Łazienki",
+              "the CTA should leave the service unchanged during submission",
+            );
+          } finally {
+            response.resolve(200);
+            await waitForNote(
+              page,
+              MESSAGES.success,
+              "a submission with a prefilled service",
+            );
+          }
 
           assertEqual(
             submissions.length,
@@ -1857,9 +2012,15 @@ const contactFormScenarios = [
             "the posted body should carry the prefilled service once",
           );
           assertEqual(
-            (await readFormState(page)).values.service,
+            await service.inputValue(),
             "",
             "a successful submission should reset the service field",
+          );
+          await cta.click();
+          assertEqual(
+            await service.inputValue(),
+            "Kafelkowanie",
+            "the CTA should select its service once submission has finished",
           );
         },
       );
