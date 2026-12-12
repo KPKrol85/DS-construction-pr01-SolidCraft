@@ -77,6 +77,8 @@ const MESSAGES = {
   tooFast: "Odczekaj chwilę i spróbuj ponownie.",
   success:
     "Wiadomość została wysłana przez formularz do KP_Code Digital Studio. Dziękujemy za kontakt z autorem projektu SolidCraft.",
+  staticConfirmation:
+    "Formularz kontaktowy służy do przesyłania zapytań do KP_Code Digital Studio, autora projektu SolidCraft.",
   failure: "Nie udało się wysłać formularza. Spróbuj ponownie.",
 };
 
@@ -154,7 +156,7 @@ async function readServiceState(page) {
 }
 
 /* Records every POST and answers submissions locally. A successful POST
-   serves the same confirmation document as a regular GET. */
+   serves the same static page as a regular GET. */
 async function interceptSubmission(context, { status }) {
   const submissions = [];
 
@@ -461,13 +463,64 @@ const contactFormScenarios = [
           );
           assertEqual(
             await page.locator("main .page-status__text").innerText(),
-            MESSAGES.success,
-            "native confirmation text should match the enhanced confirmation",
+            MESSAGES.staticConfirmation,
+            "native submission should show the neutral static page text",
           );
         },
       );
     },
   })),
+  {
+    name: "contact-form-static-confirmation-is-neutral-on-direct-access",
+    async run({ browser, baseURL }) {
+      await withPage(
+        browser,
+        {
+          baseURL,
+          viewport: MOBILE_VIEWPORT,
+          javaScriptEnabled: false,
+          preAcceptProjectBanner: false,
+        },
+        async ({ page }) => {
+          const response = await page.goto(SUBMIT_PATH);
+          assertEqual(response?.status(), 200, "the static page should load");
+          assertEqual(
+            response?.request().method(),
+            "GET",
+            "direct entry should load the page without submitting the form",
+          );
+
+          const main = page.getByRole("main");
+          const message = main.locator(".page-status__text");
+          assert(
+            await message.isVisible(),
+            "the static message should be visible",
+          );
+          assertEqual(
+            await message.innerText(),
+            MESSAGES.staticConfirmation,
+            "the message should describe the contact form without confirming a submission",
+          );
+          assertEqual(
+            await page
+              .locator('meta[name="description"]')
+              .getAttribute("content"),
+            MESSAGES.staticConfirmation,
+            "the metadata should describe the same static page",
+          );
+          const home = main.getByRole("link", {
+            name: "Strona główna",
+            exact: true,
+          });
+          assertEqual(
+            await home.getAttribute("href"),
+            "/",
+            "the home link destination",
+          );
+        },
+      );
+    },
+  },
   {
     name: "contact-form-message-length-counts-edits-and-announces-the-limit-once",
     async run({ browser, baseURL }) {

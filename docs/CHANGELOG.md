@@ -112,6 +112,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Improved contrast for contact-form status and field-error feedback.
 - Preserved contact-form input and consent after anti-spam timing rejections.
 - Removed client-side content-based spam rejection that silently discarded valid contact form messages.
+- Replaced the static contact form confirmation message with neutral wording for native submissions and direct visits.
 - Bound the contact-form trim listener to its abort signal for reliable reinitialization.
 - Prevented premature error styling on required contact-form fields.
 - Aligned navigation behavior with the 1024 px header breakpoint.
