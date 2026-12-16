@@ -1,14 +1,13 @@
+# Forced aliases override Netlify's matching HTML files. Netlify matches
+# extensionless aliases with or without a trailing slash.
 /index        /   301
-/index.html   /   301
+/index.html   /   301!
 
-/privacy-policy                /privacy-policy.html             301
-/privacy-policy/               /privacy-policy.html             301
+/privacy-policy                /privacy-policy.html             301!
 
-/terms                         /terms.html                      301
-/terms/                        /terms.html                      301
+/terms                         /terms.html                      301!
 
-/cookies                       /cookies.html                    301
-/cookies/                      /cookies.html                    301
+/cookies                       /cookies.html                    301!
 
 # Legacy Polish legal-page URLs. The documents were renamed to English
 # filenames; these keep indexed and bookmarked URLs reaching them directly.
@@ -34,23 +33,17 @@
 /doc/cookies                   /cookies.html                    301
 /doc/cookies/                  /cookies.html                    301
 
-/services/painting             /services/painting.html          301
-/services/painting/            /services/painting.html          301
+/services/painting             /services/painting.html          301!
 
-/services/bathrooms            /services/bathrooms.html         301
-/services/bathrooms/           /services/bathrooms.html         301
+/services/bathrooms            /services/bathrooms.html         301!
 
-/services/tiling               /services/tiling.html            301
-/services/tiling/              /services/tiling.html            301
+/services/tiling               /services/tiling.html            301!
 
-/services/plumbing             /services/plumbing.html          301
-/services/plumbing/            /services/plumbing.html          301
+/services/plumbing             /services/plumbing.html          301!
 
-/services/electrical           /services/electrical.html        301
-/services/electrical/          /services/electrical.html        301
+/services/electrical           /services/electrical.html        301!
 
-/services/renovations          /services/renovations.html       301
-/services/renovations/         /services/renovations.html       301
+/services/renovations          /services/renovations.html       301!
 
 # Legacy Polish service URLs. The oferta/ directory was renamed to services/
 # with English filenames; these keep indexed and bookmarked URLs reaching the
@@ -79,7 +72,6 @@
 /oferta/remonty                /services/renovations.html       301
 /oferta/remonty/               /services/renovations.html       301
 
-/thank-you                    /thank-you.html                   301
-/thank-you/                   /thank-you.html                   301
+/thank-you                    /thank-you.html                   301!
 
 /*                           /404.html                          404

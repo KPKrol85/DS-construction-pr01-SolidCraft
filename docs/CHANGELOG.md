@@ -136,6 +136,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Corrected canonical, social, structured-data, and robots sitemap URLs to the current production domain.
 - Removed the offline page's incorrect canonical reference to the home page.
 - Removed the site-wide service list from structured data on service, legal, and 404 pages.
+- Restored direct HTTP 301 redirects for aliases that Netlify resolved to existing HTML files.
 - Replaced the author's phone number in contact form guidance with instructions for the accepted format.
 - Corrected illustrative service descriptions and removed unsupported warranty, certification, and pricing claims.
 - Clarified that the project examples use illustrations and that the embedded map shows the project author's locality.
