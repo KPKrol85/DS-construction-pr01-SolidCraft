@@ -459,10 +459,27 @@
               </li>
             </ul>
             <p>
-              We wskazanych kluczach nie są zapisywane dane przekazane w
-              formularzu kontaktowym. Serwis nie korzysta z mechanizmu
-              <code>sessionStorage</code>
-              i nie wdraża własnego narzędzia analitycznego ani statystycznego.
+              Service Worker korzysta z pamięci podręcznej przeglądarki (Cache
+              Storage). Przy instalacji zapisuje podstawowe zasoby Serwisu,
+              w tym strony, arkusze stylów, skrypty, czcionki, ikony i manifest
+              aplikacji. Podczas korzystania z Serwisu zapisuje też udane
+              odpowiedzi na wybrane żądania do jego domeny, w tym dotyczące
+              stron i obrazów.
+            </p>
+            <p>
+              Pamięć podręczna umożliwia wyświetlanie zapisanych stron
+              i zasobów offline. Gdy zabraknie połączenia, a żądanej strony
+              nie ma w pamięci, Service Worker wyświetla stronę informującą
+              o braku połączenia. Po aktywacji nowej wersji Service Worker
+              usuwa starsze wersje pamięci podręcznej Serwisu. Zapisane zasoby
+              mogą być wcześniej usunięte przez Użytkownika lub przeglądarkę.
+            </p>
+            <p>
+              Dane wysyłane formularzem kontaktowym nie są zapisywane
+              w <code>localStorage</code> ani w Cache Storage. Zasoby mapy
+              Google nie trafiają do Cache Storage Serwisu. Serwis nie korzysta
+              z mechanizmu <code>sessionStorage</code> i nie wdraża własnego
+              narzędzia analitycznego ani statystycznego.
             </p>
             <p>
               Po załadowaniu osadzonej mapy Google Maps jej dostawca może
@@ -470,12 +487,13 @@
               urządzeniu końcowym, zgodnie z własnymi politykami.
             </p>
             <p>
-              Użytkownik może w każdej chwili usunąć zapisane dane witryny lub
-              zmienić ustawienia dotyczące ich przechowywania w swojej
-              przeglądarce internetowej. Po usunięciu zapisanej zgody na mapę i
-              odświeżeniu strony trzeba ponownie kliknąć „Załaduj mapę”.
-              Ograniczenie tych mechanizmów może wpłynąć na niektóre
-              funkcjonalności Serwisu.
+              W ustawieniach przeglądarki można usunąć dane witryny, w tym
+              ustawienia i decyzje zapisane w <code>localStorage</code> oraz
+              zasoby w Cache Storage. Po usunięciu zapisanej zgody na mapę
+              i odświeżeniu strony trzeba ponownie kliknąć „Załaduj mapę”.
+              Po wyczyszczeniu Cache Storage dostęp do zapisanych stron
+              i zasobów offline wróci po ponownym zapisaniu ich przez Service
+              Workera podczas korzystania z Serwisu online.
             </p>
             <!-- 10. Kontakt -->
             <h2 id="privacy-10" aria-labelledby="privacy-10-title">

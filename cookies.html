@@ -214,14 +214,11 @@
               technicznej.
             </p>
             <p>
-              Oprócz plików cookies stosowane bywają również technologie o
-              podobnym charakterze, w szczególności mechanizmy przechowywania
-              danych w przeglądarce. W Serwisie wykorzystywany jest wyłącznie
-              mechanizm
-              <code>localStorage</code>
-              ; mechanizm
-              <code>sessionStorage</code>
-              nie jest stosowany.
+              Serwis korzysta z mechanizmu <code>localStorage</code> do
+              zapamiętywania ustawień i decyzji Użytkownika oraz z pamięci
+              podręcznej przeglądarki (Cache Storage) do zapisywania zasobów
+              Serwisu. Serwis nie korzysta z mechanizmu
+              <code>sessionStorage</code>.
             </p>
             <!-- 3. Rodzaje plików cookies -->
             <h2 id="cookies-3" aria-labelledby="cookies-3-title">
@@ -234,11 +231,9 @@
               >
             </h2>
             <p>
-              Serwis nie zapisuje własnych plików cookies. Informacje
-              przechowywane na urządzeniu końcowym Użytkownika przez sam Serwis
-              ograniczają się do trzech kluczy mechanizmu
-              <code>localStorage</code>
-              :
+              Serwis nie zapisuje własnych plików cookies. W mechanizmie
+              <code>localStorage</code> Serwis używa trzech kluczy do
+              zapamiętywania ustawień i decyzji Użytkownika.
             </p>
             <ul>
               <li>
@@ -265,10 +260,22 @@
               analitycznych ani własnego narzędzia analitycznego.
             </p>
             <p>
-              Dane zapisane w mechanizmie
-              <code>localStorage</code>
-              pozostają na urządzeniu końcowym do momentu ich usunięcia przez
-              Użytkownika.
+              Ustawienia i decyzje zapisane w <code>localStorage</code> mogą
+              pozostać w przeglądarce między wizytami.
+            </p>
+            <p>
+              Podczas instalacji Service Workera przeglądarka zapisuje w Cache
+              Storage podstawowe zasoby Serwisu, w tym strony, arkusze stylów,
+              skrypty, czcionki, ikony i manifest aplikacji. Podczas korzystania
+              z Serwisu Service Worker zapisuje także udane odpowiedzi na
+              wybrane żądania do domeny Serwisu, na przykład dotyczące stron
+              i obrazów. Dane wysyłane formularzem kontaktowym i zasoby mapy
+              Google nie trafiają do tej pamięci podręcznej.
+            </p>
+            <p>
+              Po aktywacji nowej wersji Service Worker usuwa starsze wersje
+              pamięci podręcznej Serwisu. Zapisane zasoby mogą być wcześniej
+              usunięte przez Użytkownika lub przeglądarkę.
             </p>
             <p>
               Pliki cookies, które mogą być zapisywane przez podmioty zewnętrzne
@@ -310,7 +317,12 @@
               </li>
               <li>
                 zapamiętania potwierdzenia informacji o demonstracyjnym
-                charakterze projektu.
+                charakterze projektu,
+              </li>
+              <li>
+                wyświetlania zapisanych stron i zasobów offline oraz strony
+                informującej o braku połączenia, gdy żądana strona nie jest
+                dostępna w pamięci podręcznej.
               </li>
             </ul>
             <p>
@@ -376,11 +388,9 @@
               >
             </h2>
             <p>
-              Serwis nie udostępnia panelu zarządzania zgodami na pliki cookies,
-              ponieważ nie stosuje własnych plików cookies ani kategorii
-              wymagających takiej zgody. Użytkownik może w każdej chwili zmienić
-              ustawienia dotyczące plików cookies oraz danych witryny za
-              pośrednictwem ustawień swojej przeglądarki internetowej.
+              Serwis nie udostępnia panelu zarządzania zgodami na pliki cookies.
+              Użytkownik może zarządzać plikami cookies i danymi witryny
+              w ustawieniach swojej przeglądarki.
             </p>
             <p>Użytkownik może w szczególności:</p>
             <ul>
@@ -391,13 +401,15 @@
               </li>
             </ul>
             <p>
-              Wyczyszczenie danych witryny w przeglądarce usuwa również wartości
-              zapisane przez Serwis w mechanizmie
-              <code>localStorage</code>
-              , co przywraca domyślne ustawienia interfejsu, ponowne
-              wyświetlenie informacji o charakterze projektu. Po usunięciu
-              zapisanej zgody na mapę i odświeżeniu strony trzeba ponownie
-              kliknąć „Załaduj mapę”.
+              Usunięcie danych witryny w ustawieniach przeglądarki pozwala
+              wyczyścić <code>localStorage</code> i Cache Storage Serwisu.
+              Usunięcie danych z <code>localStorage</code> przywraca domyślne
+              ustawienia interfejsu i powoduje ponowne wyświetlenie informacji
+              o charakterze projektu. Po usunięciu zapisanej zgody na mapę
+              i odświeżeniu strony trzeba ponownie kliknąć „Załaduj mapę”.
+              Po wyczyszczeniu Cache Storage dostęp do zapisanych stron
+              i zasobów offline wróci po ponownym zapisaniu ich przez Service
+              Workera podczas korzystania z Serwisu online.
             </p>
             <p>
               Ograniczenie stosowania plików cookies może wpłynąć na niektóre
