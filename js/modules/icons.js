@@ -1,10 +1,10 @@
 "use strict";
 
-/* Shared SVG icon registry.
-   Icon geometry: Font Awesome Free 7.3.1 by @fontawesome — https://fontawesome.com
-   Copyright 2026 Fonticons, Inc. — Font Awesome Free License (icons: CC BY 4.0).
-   Paths are stored here once; maintained HTML only references the stable
-   [data-icon] key and CSS owns size, color (via currentColor) and interaction. */
+/*! Icon paths from Font Awesome Free 7.3.1 by @fontawesome (https://fontawesome.com).
+ * Copyright 2026 Fonticons, Inc. Icons licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+ * SVG paths are distributed in a JavaScript registry and styled by SolidCraft.
+ * See THIRD-PARTY-NOTICES.md for the source and attribution details.
+ */
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 

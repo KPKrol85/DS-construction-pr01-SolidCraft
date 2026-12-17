@@ -14,6 +14,7 @@ const distDir = path.join(rootDir, "dist");
    scripts/generate-sw.js in the build:sw step, both of which follow, so
    staging a copy here would only be overwritten. js/sw-register.js is not
    generated and is still copied verbatim. */
+const LICENSE_FILES = ["LICENSE.md", "THIRD-PARTY-NOTICES.md"];
 const OPTIONAL_FILES = [
   "_headers",
   "_redirects",
@@ -98,6 +99,10 @@ async function copyRuntimeFilesToDist() {
   logger.debug(
     `build-dist: rendered ${usedPartials.size} shared partial(s): ${[...usedPartials].sort().join(", ") || "none"}`,
   );
+
+  for (const relPath of LICENSE_FILES) {
+    await copyFileByRelativePath(relPath);
+  }
 
   for (const relPath of OPTIONAL_FILES) {
     const absPath = path.join(rootDir, relPath);

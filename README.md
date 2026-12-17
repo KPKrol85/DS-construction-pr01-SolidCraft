@@ -203,8 +203,8 @@ Projekt nie jest oprogramowaniem open source. Wykorzystanie komercyjne, redystry
 
 ### Atrybucje
 
-- Geometria ikon w `js/modules/icons.js` pochodzi z Font Awesome Free 7.3.1 (Fonticons, Inc.), zgodnie z notą w nagłówku pliku: <https://fontawesome.com>.
-- Kroje Montserrat i Poppins są hostowane lokalnie w `assets/fonts/` jako pliki `woff2` i podlegają licencji SIL Open Font License 1.1. Zapis proweniencji znajduje się w [`assets/fonts/README.md`](assets/fonts/README.md), a pełny tekst licencji w [`assets/fonts/OFL-1.1.txt`](assets/fonts/OFL-1.1.txt).
+- [Informacje o materiałach podmiotów trzecich](THIRD-PARTY-NOTICES.md) obejmują ikony Font Awesome Free oraz czcionki Montserrat i Poppins. Build publikuje wykaz wraz z licencją projektu.
+- [Pochodzenie grafik](assets/img-src/PROVENANCE.md) opisuje materiały źródłowe, dostępne dowody i kwestie wymagające potwierdzenia.
 
 ## EN
 
@@ -409,5 +409,5 @@ The project is not open-source software. Commercial use, redistribution, public 
 
 ### Attributions
 
-- The icon geometry in `js/modules/icons.js` comes from Font Awesome Free 7.3.1 (Fonticons, Inc.), as stated in the file header: <https://fontawesome.com>.
-- The Montserrat and Poppins typefaces are self-hosted as `woff2` files in `assets/fonts/` and are licensed under the SIL Open Font License 1.1. The provenance record is in [`assets/fonts/README.md`](assets/fonts/README.md) and the full license text in [`assets/fonts/OFL-1.1.txt`](assets/fonts/OFL-1.1.txt).
+- The [third-party notices](THIRD-PARTY-NOTICES.md) cover Font Awesome Free icons and the Montserrat and Poppins fonts. The build publishes the notices alongside the project license.
+- The [image provenance record](assets/img-src/PROVENANCE.md) documents source assets, available evidence, and pending confirmations.

@@ -6,7 +6,7 @@ The full, unmodified license text is stored beside the binaries in
 [`OFL-1.1.txt`](OFL-1.1.txt).
 
 These fonts are **not** covered by the project's proprietary license. The
-KP_CODE Proprietary Project License in [`LICENSE`](../../LICENSE) applies only
+KP_CODE Proprietary Project License in [`LICENSE.md`](../../LICENSE.md) applies only
 to material owned by the rights holder; it neither replaces nor relicenses the
 font software described here, which remains under the OFL 1.1 terms of its
 respective copyright holders.

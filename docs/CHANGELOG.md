@@ -77,6 +77,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Fixed
 
+- Published the project license and third-party notices with production builds and preserved Font Awesome attribution in the JavaScript bundle.
 - Corrected the privacy and cookie policies to describe browser storage and offline caching.
 - Corrected the terms' definition of site functionality to cover the real author contact mechanisms and identified Kamil Król, operating as KP_Code Digital Studio, as the data controller in the privacy policy.
 - Corrected the terms, map title, and PWA contact shortcut, which described the author's real contact details and working contact form as sample or demonstrational.

@@ -156,6 +156,7 @@ Service Worker generation runs last because its precache manifest and cache fing
 - Source discovery uses `scripts/utils/html-discovery.js`.
 - Development, generated output, tooling-report, and partial directories are excluded from source discovery.
 - Runtime staging includes `_headers`, `_redirects`, `netlify.toml`, `robots.txt`, `manifest.webmanifest`, `js/sw-register.js`, and `assets/`.
+- The build requires `LICENSE.md` and `THIRD-PARTY-NOTICES.md` and publishes them at the artifact root. The terms page links to both files.
 - `assets/img-src/` is excluded from production output.
 - The build stages neither a pre-existing sitemap nor a pre-existing production Service Worker.
 
