@@ -1,61 +1,67 @@
 # Image provenance
 
 Repository record for the graphical assets in the SolidCraft portfolio site.
-The build excludes `assets/img-src/` from publication and copies the public
-variants from `assets/img/`. See the [third-party notices](../../THIRD-PARTY-NOTICES.md)
-for distributed font and icon licenses.
+The production build copies the public variants from `assets/img/`. Source
+masters and this record stay in `assets/img-src/`. Distributed fonts and
+Font Awesome icons retain the licenses in the
+[third-party notices](../../THIRD-PARTY-NOTICES.md).
 
-This record continues **P-02 — Image provenance** from the
-[archived design improvements](../../docs/archive/improvements/IMPROVEMENTS-DESIGN-2026-11-15.md).
-Rights confirmation remains open.
+## Owner-confirmed artwork
 
-## Owner-confirmed provenance
+On 2026-12-17, the project owner confirmed that the project-specific graphical
+artwork was generated in ChatGPT (OpenAI) as part of the design improvement
+work for the SolidCraft portfolio demonstration. This confirmation covers the
+illustrations, Open Graph artwork, SolidCraft and sample partner logos, favicons,
+and PWA shortcut artwork.
 
-- **Origin:** AI-generated demonstrational imagery, as confirmed by the project owner.
-- **Tool:** ChatGPT (OpenAI).
-- **Intended use:** Illustrative imagery for the SolidCraft portfolio demonstration.
+| Source group | Files | Use |
+| --- | ---: | --- |
+| `assets/img-src/hero/` | 1 | Home page hero |
+| `assets/img-src/services/` | 6 | Home page service cards |
+| `assets/img-src/gallery/` | 36 | Six service galleries |
+| `assets/img-src/og/` | 2 | Open Graph artwork |
+| `assets/img/logo/` | 2 | SolidCraft logo, light and dark variants |
+| `assets/img/partners-logos/` | 12 | Six sample logos, each with a light and dark variant |
+| `assets/img/favicon/` | 9 | Site and application icons |
+| `assets/img/shortcuts/` | 3 | PWA shortcut icons |
 
-## AI-generated sources
-
-| Group       | Source files                          | Count | Use                                      |
-| ----------- | ------------------------------------- | ----: | ---------------------------------------- |
-| `hero/`     | `hero.jpg`                            |     1 | Home page hero                           |
-| `services/` | `<service>.jpg`                       |     6 | Home page service cards                  |
-| `gallery/`  | `<category>/<prefix>-01…06.jpg` (×6)  |    36 | Service page galleries under `services/` |
-| `og/`       | `og-1200x630.png`, `og-1200x1200.png` |     2 | Open Graph artwork                       |
-
-The owner-confirmed origin was recorded in commit `4dcae70`. Commit `33b5bb1`
-records the refresh of the current Open Graph masters with SolidCraft and
-KP_Code Digital Studio branding. Model version, generation dates, prompts,
-and post-processing were not recorded.
+Commit `4dcae70` records the earlier confirmation for demonstrational imagery,
+and `33b5bb1` records the Open Graph refresh. Git already records the manually
+maintained graphics in `66400ac` (2026-08-18), before the November design review.
+These commits establish repository history. Exact generation dates, model
+versions, prompts, and post-processing details remain unrecorded.
 
 ## Application screenshots
 
-`screenshots/` contains two captures of the SolidCraft home page
-(`desktop-1280x720.png` and `mobile-720x1280.png`) for the PWA manifest. The
-owner confirmed the origin and commit `3fc8f16` records the latest capture and
-regeneration. Rights in the assets visible in the captures still apply.
+The owner separately confirmed that `assets/img-src/screenshots/` contains
+actual captures of the SolidCraft home page. Commit `3fc8f16` records the
+current desktop and mobile captures and regeneration of the PWA manifest
+assets. The rights and attributions for artwork, icons, and fonts visible in
+the captures apply to the underlying assets.
 
-## Manually maintained graphics
+## Canva export metadata
 
-These groups are maintained directly under `assets/img/`.
+The 1024 × 1024 application icon and the three shortcut PNGs contain a Canva
+`CreatorTool` entry. This describes the export step recorded in the files. The
+owner's confirmation identifies ChatGPT as the source of the artwork. Commit
+`aa59c8b` removed export identifiers and preserved the title, author, and
+creator-tool fields. The metadata does not identify any Canva template or
+stock asset.
 
-| Group | Verified evidence | Usage-rights evidence |
-| --- | --- | --- |
-| `logo/` | Two SolidCraft logo SVGs for light and dark themes. | The repository does not identify their authoring source or permissions for any incorporated elements. |
-| `partners-logos/` | Twelve SVG variants for six sample logos. The home page labels the section as demonstrational. | The repository does not identify the creators, original files, or licenses. |
-| `favicon/` | Nine favicon and application icon files. The 1024 × 1024 PNG records Canva as its creator tool. | Permissions for template or library elements, if used, are undocumented. |
-| `shortcuts/` | Three 64 × 64 PNG icons referenced by the manifest. Each records Canva as its creator tool. | Permissions for template or library elements, if used, are undocumented. |
+## Usage rights
 
-Commit `aa59c8b` removed export identifiers from the four Canva PNGs and
-preserved the author, title, and creator-tool metadata.
+Reviewed on 2026-12-17. The [OpenAI Europe Terms of Use](https://openai.com/policies/eu-terms-of-use/)
+and [OpenAI Services Agreement, section 4.1](https://openai.com/policies/services-agreement/#4-customer-content)
+provide the same basis for use of output under individual and business terms.
+As between OpenAI and the user or customer, OpenAI assigns any rights it has
+in the output to the user or customer, to the extent permitted by law. The
+[previous European terms](https://openai.com/policies/eu-terms-of-use/revisions/2025-04-29/)
+contain the same provision.
 
-## Owner confirmation pending
+For the owner-confirmed artwork, these terms support use in the SolidCraft
+portfolio demonstration. Any third-party inputs, outputs, or trademarks remain
+subject to their own rights. The review establishes the basis for using the
+output in the portfolio and makes no claim to exclusive copyright ownership.
 
-- Confirm the basis for using the AI artwork as published, including any
-  third-party inputs or elements in the Open Graph compositions. The tool and
-  intended use are recorded. The source inputs and applicable terms were not
-  recorded.
-- Confirm the origin and publication rights of the manually maintained graphics,
-  including any Canva templates or library elements. Record supplier evidence
-  and any required attribution for third-party elements.
+The [P-02 improvement record](../../docs/archive/improvements/IMPROVEMENTS-DESIGN-2026-11-15.md)
+records the closure of the provenance review.

@@ -14,7 +14,7 @@ Three creative directions were evaluated: Measured Craft, Site Blueprint, and Tu
 Two prerequisites were identified:
 
 - **P-01 — Hero legibility:** Confirmed contrast deficiency, resolved under IMP-DESIGN-04.
-- **P-02 — Image provenance:** Demonstrational imagery was introduced, but generation records and usage-rights confirmation remain incomplete.
+- **P-02 — Image provenance:** Generation records and usage-rights confirmation were incomplete at the end of the original review. See the dated closure below.
 
 ## Completed improvements
 
@@ -107,9 +107,11 @@ All browser-based verification used Chromium. Lighthouse measurements were recor
 
 **Resolved decisions:** Measured Craft was adopted; the full-width hero and its original wording were retained; "Remonty kompleksowe" became the featured service; the optional work-imagery section and redundant CTA were omitted; footer contact information was simplified.
 
-**Unresolved or partially resolved:**
+**Closed after archival:**
 
-- **P-02 — Image provenance:** Generation tool, dates, and usage-rights confirmation (D4) were not recorded. The original photography brief and `assets/img-src/PROVENANCE.md` were removed in commit `06936bc`; no repository provenance record remains.
+- **P-02 — Image provenance (2026-12-17): COMPLETED.** The owner confirmed ChatGPT as the artwork source. The [provenance record](../../../assets/img-src/PROVENANCE.md) documents the verified terms for portfolio use, the separate origin of the PWA screenshots, and the Canva export evidence. Exact generation dates remain unavailable.
+
+**Unresolved or partially resolved:**
 - **Social links:** Four footer links remain as muted icons; their final destinations or replacement with brand placeholders were not decided.
 - **Response-time wording:** Visible content states 24–48 hours, while FAQ JSON-LD states up to 24 hours.
 - **Visual approval:** Recorded for IMP-DESIGN-04 and IMP-DESIGN-05; outstanding for IMP-DESIGN-03 and IMP-DESIGN-06–09.
@@ -121,4 +123,4 @@ The original review relied on source inspection and selected visual checks. It d
 
 Initial contrast measurements were approximate, and some section-height measurements included `content-visibility` placeholders. Later implementation checks used rendered baselines.
 
-All findings, verification results, owner decisions, and unresolved limitations reflect the recorded improvement cycle ending on 2026-11-15.
+Historical findings and verification reflect the improvement cycle ending on 2026-11-15. The dated P-02 entry records subsequent verification.
