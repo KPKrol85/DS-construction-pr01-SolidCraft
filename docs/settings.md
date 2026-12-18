@@ -22,7 +22,8 @@ This document is the canonical reference for the SolidCraft development environm
 | CI | GitHub Actions |
 | Hosting | Netlify |
 
-Dependency versions and npm scripts are defined in `package.json` and `package-lock.json`.
+`package.json` defines npm scripts and dependency ranges. `package-lock.json` records the resolved versions.
+Use `npm ci` to install the locked dependency set. Install the browser used by the local Playwright suites with `npx playwright install chromium`.
 
 ## 2. Development Environment
 
@@ -31,7 +32,7 @@ The dependency-free development server serves canonical source files and expands
 - Default address: `http://127.0.0.1:15500`.
 - Live reload: Server-Sent Events (SSE).
 - CSS changes refresh stylesheets without reloading the page.
-- Other source changes trigger a page reload.
+- Other watched source changes trigger a page reload.
 - The browser opens automatically unless explicitly disabled.
 
 ### Environment variables
@@ -84,7 +85,7 @@ DEV_SERVER_PORT=15501 npm run dev
 
 | npm script | Purpose |
 | --- | --- |
-| `check:links` | Checks internal and external links and anchors. |
+| `check:links` | Validates internal links and anchors and checks external HTTP URLs. |
 | `check:assets` | Validates local HTML asset references. |
 | `check:html` | Runs link and asset validation. |
 | `check:predeploy` | Runs `check:html` and `qa:a11y`. |
@@ -299,9 +300,9 @@ The application shell includes:
 - `manifest.webmanifest`.
 - Production CSS and JavaScript.
 - Local WOFF2 fonts.
-- Application favicon and installation icons.
+- ICO, PNG, and SVG files in `assets/img/favicon/`.
 
-Other public assets remain outside the precache and are handled at runtime.
+Shortcut icons and screenshots remain outside the precache. Runtime caching applies to the eligible requests listed below.
 
 The cache version is derived from a SHA-256 fingerprint of the precached URLs and their file contents, truncated to 16 hexadecimal characters.
 
@@ -311,11 +312,13 @@ Identical precache inputs produce identical cache versions. Timestamps, random v
 
 | Request type | Strategy |
 | --- | --- |
-| Same-origin navigation | Network-first with cached navigation and offline fallback. |
-| Precached static assets | Cache-first. |
+| Navigation and other HTML requests | Network-first with a cached page or `/offline.html` on network failure. |
+| Eligible static assets | Cache-first with successful network responses cached on a miss. |
 | Runtime images outside precache | Network-first with HTTP revalidation. |
-| Other eligible static assets | Existing runtime cache strategy. |
+| Other same-origin GET requests | Network only. |
 | Cross-origin or non-GET requests | Bypass the worker. |
+
+Caching strategies apply to same-origin GET requests. Eligible static assets include precached images, styles, scripts, fonts, and manifests.
 
 Runtime images use `cache: "no-cache"` to revalidate existing HTTP-cache entries.
 
@@ -355,6 +358,8 @@ Service Worker generation fails on missing required precache groups, invalid man
 
 `check:links`, `check:assets`, and `qa:a11y` use the shared partial renderer.
 
+`check:links` checks internal link targets and fragment IDs. Some external URLs can be skipped with warnings when the endpoint rejects or prevents verification.
+
 Asset validation covers local references in `img`, `script`, `link`, and responsive image sources.
 
 ### Accessibility
@@ -363,11 +368,11 @@ Asset validation covers local references in `img`, `script`, `link`, and respons
 
 Coverage includes:
 
-- The home page, six service pages, three legal pages, and supporting status pages.
+- The home page, six service pages, three legal pages, `404.html`, and `thank-you.html`. The suite also scans `offline.html` when present.
 - Light and dark themes.
 - First-visit project notice in open and dismissed states.
 
-Missing required routes and serious or critical axe violations fail the suite. Minor and moderate violations are reported without failing the gate.
+Missing required routes, unsettled scan states, and serious or critical axe violations fail the suite. The gate filters out minor and moderate violations from its output.
 
 ### Functional QA
 
@@ -382,7 +387,7 @@ Coverage includes:
 - First-visit project notice.
 - Consent-gated map behavior.
 
-Tests use local browser fixtures without external network access.
+Tests serve rendered sources locally, intercept contact POST requests, and abort Google Maps requests locally. Hosted form processing and the live map require separate verification.
 
 ### Service Worker QA
 
@@ -392,7 +397,7 @@ Coverage includes:
 
 - Installation, activation, `skipWaiting()`, and `clients.claim()`.
 - Development and production cache ownership.
-- Precache generation behavior within fixtures and superseded-cache cleanup.
+- Precache population from fixture manifests and superseded-cache cleanup.
 - Navigation fallback, including `ignoreSearch` and `/offline.html`.
 - Cache-first asset handling and non-OK responses.
 - Runtime image revalidation, replacement, and offline reuse.
@@ -414,6 +419,8 @@ npm run qa:sw -- --only=<substring>
 `npm run qa:lighthouse` builds and serves the production artifact on a local ephemeral port.
 
 Configuration: `lighthouse.config.json`.
+
+The default configuration runs one headless audit per route and writes reports to `.lighthouse-reports/`. The runner prefers the installed Playwright Chromium and otherwise uses chrome-launcher detection.
 
 Audited routes:
 
@@ -490,9 +497,9 @@ Production artifact: `dist/`.
 
 Deployment configuration is maintained in:
 
-- `netlify.toml`
-- `_headers`
-- `_redirects`
+- `netlify.toml` sets `npm run build:dist` as the build command and `dist` as the publish directory.
+- `_headers` defines response headers for static hosting.
+- `_redirects` defines legacy redirects, forced 301 rules for aliases that can be shadowed by existing files, and the fallback to `/404.html`.
 
 Recommended local release checks:
 
@@ -503,7 +510,7 @@ npm run qa:functional
 npm run qa:sw
 ```
 
-Manual production deployment:
+Manual production deployment uses Netlify CLI configured for the target site. Run it after building `dist/`.
 
 ```sh
 netlify deploy --prod --dir=dist
@@ -545,6 +552,6 @@ This document is the single source of truth for pipeline, tooling, QA, CI, and d
 
 `README.md` provides essential project information, entry commands, and references to this document.
 
-Significant project changes are recorded in [CHANGELOG.md](CHANGELOG.md). Historical plans, audits, and improvement records belong in `docs/archive/`.
+Significant project changes are recorded in [CHANGELOG.md](CHANGELOG.md). Historical plans, audits, and improvement records belong in [`docs/archive/`](archive/).
 
 Keep documentation concise, factual, and synchronized with the canonical implementation.

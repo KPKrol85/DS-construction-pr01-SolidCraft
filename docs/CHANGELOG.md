@@ -40,6 +40,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 - Refreshed the SolidCraft Open Graph artwork to identify the site as a KP_Code Digital Studio demonstration project.
 - Refreshed the mobile and desktop PWA installation screenshots with PNG captures of the current home page.
+- Updated the PWA manifest name and descriptions to identify SolidCraft as a demonstration project.
 - Replaced the MIT license with the KP_Code Proprietary Project License v1.0 and aligned `package.json` (**breaking**).
 - Replaced duplicated header and footer markup with build-time shared partials.
 - Consolidated interface icons into a shared SVG registry and removed legacy assets and redundant contact icons.
@@ -81,7 +82,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Corrected the privacy and cookie policies to describe browser storage and offline caching.
 - Corrected the terms' definition of site functionality to cover the real author contact mechanisms and identified Kamil Król, operating as KP_Code Digital Studio, as the data controller in the privacy policy.
 - Corrected the terms, map title, and PWA contact shortcut, which described the author's real contact details and working contact form as sample or demonstrational.
-- Stabilized the header during navigation initialization and preserved keyboard access to all navigation links through a native disclosure when the application script is unavailable.
+- Stabilized the header during navigation initialization to avoid layout shifts.
 - Removed a redundant startup header measurement to reduce synchronous style and layout work.
 - Restored sufficient print contrast for introductory text, links, and update dates on all three legal pages regardless of the active theme.
 - Raised the default-state contrast of the back-to-contents links on the legal pages from 1.62:1 to at least 5.31:1 across all themes.
@@ -106,8 +107,8 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Restored native contact-form validation for required fields and consent whenever the enhanced submit handler is unavailable.
 - Validated Polish phone numbers consistently with and without JavaScript and preserved malformed input for correction.
 - Enforced a two-character minimum for trimmed contact names and required nonblank messages of up to 1000 characters.
-- Restored keyboard-accessible mobile navigation and visible page content when the main script fails.
-- Preserved reveal content without JavaScript while retaining progressive animations.
+- Restored keyboard-accessible mobile navigation via native disclosure when the main script fails.
+- Preserved reveal content when JavaScript was unavailable while retaining progressive animations.
 - Restored Polish diacritics through six `latin-ext` font subsets.
 - Corrected broken legal-document links in the first-visit modal.
 - Made the first-visit modal keyboard-operable with focus management, Escape dismissal, and scroll locking.
@@ -153,7 +154,8 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Made `npm run build` recreate the complete deployment artifact in `dist/` and retained `build:dist` as a backward-compatible alias.
 - Added PostCSS and esbuild production pipelines with asset verification.
 - Introduced `dist/` deployment builds and Netlify configuration with redirects, security headers, and CSP.
-- Made deployment regenerate bundled assets and publish minified output from `dist/`.
+- Made the deployment build regenerate bundles before staging the production artifact.
+- Moved minified CSS and JavaScript generation into `dist/` and removed tracked source-tree bundles.
 - Added responsive AVIF, WebP, and JPG image generation through `sharp`.
 - Established local CSS/JS watch tasks and formatting workflows.
 - Enabled shared partial rendering through `npm run dev`.
@@ -163,6 +165,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Consolidated source-HTML discovery for production staging and sitemap generation into a shared utility.
 - Standardized Git ignore rules and LF normalization through `.gitattributes`.
 - Standardized the npm package identity as `ds-construction-pr01-solidcraft`.
+- Renamed the package in `package.json` to `solidcraft`.
 - Added GitHub Actions CI checks for predeployment and functional verification.
 - Added the `qa:sw` Service Worker lifecycle and fetch-strategy suite to GitHub Actions CI as a separate step.
 - Upgraded `sharp` to 0.35 and replaced legacy development and Lighthouse tooling, eliminating critical and high dependency advisories.

@@ -51,7 +51,7 @@ Edit the changelog only when explicitly authorized within the approved task scop
 
 ## Development plan lifecycle
 
-Treat the root `PLAN.md` as the current development plan and `docs/archive/plans/` as the historical plan archive.
+When present, the root `PLAN.md` is the active development plan. Completed plans are kept in [`docs/archive/plans/`](docs/archive/plans/).
 
 - Keep active tasks detailed enough to define scope, dependencies, and completion criteria.
 - At plan closure, reduce verified completed tasks to concise, single-line checklist entries.

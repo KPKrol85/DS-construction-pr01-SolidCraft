@@ -8,6 +8,8 @@ SolidCraft to statyczny, wielostronicowy serwis WWW firmy remontowo-budowlanej, 
 
 Serwis ma charakter demonstracyjny i jest tak oznaczony w treści: modal na pierwszej wizycie wskazuje KP_Code Digital Studio jako autora przykładowej realizacji, a sekcje z logotypami klientów i opiniami są opisane jako przykładowe. Repozytorium nie zawiera backendu ani bazy danych; warstwa serwerowa ogranicza się do konfiguracji hostingu statycznego.
 
+Autorem projektu jest Kamil Król (KP_Code Digital Studio). Formularz i adres `studio@kpcode.pl` służą do kontaktu z autorem, a mapa w stopce wskazuje jego miejscowość.
+
 Współdzielony nagłówek i stopka mają jedno źródło w `partials/` i są rozwijane do pełnych dokumentów HTML na etapie buildu — w przeglądarce nie zachodzi żadne składanie stron.
 
 ### Wersja online
@@ -17,13 +19,13 @@ Adres skonfigurowany jako `homepage` w `package.json` oraz jako adres kanoniczny
 ### Kluczowe funkcje
 
 - Wielostronicowa nawigacja ze wspólnym nagłówkiem z `partials/header.html`: rozwijane podmenu oferty, wersja mobilna (`aria-expanded`, obsługa klawiatury) i podświetlanie aktywnej sekcji (scroll spy).
-- Formularz kontaktowy z `novalidate` i własną warstwą walidacji: maska i weryfikacja polskiego numeru telefonu, komunikaty błędów powiązane przez `aria-describedby`, `aria-invalid` oraz obszar statusu `role="status"`.
+- Formularz kontaktowy korzysta z natywnej walidacji, dopóki skrypt nie uruchomi własnej obsługi i nie ustawi `noValidate`. Rozszerzona obsługa formatuje i waliduje polski numer telefonu, wiąże błędy z polami przez `aria-describedby` i `aria-invalid` oraz ogłasza komunikaty przez `role="status"`.
 - Formularz zawiera ukryte pole honeypot (`bot-field`). Skrypt blokuje wysyłkę przez pierwsze 2 sekundy od inicjalizacji formularza, zachowując wpisane dane. Limit czasu żądania wynosi 10 s.
-- Lightbox dla kart oferty i galerii realizacji: `role="dialog"`, `aria-modal`, obsługa Enter/Spacji, Escape, strzałek, pułapka fokusa i przywrócenie fokusa do elementu wywołującego.
-- Przełącznik motywu jasny/ciemny z rozstrzygnięciem motywu przed renderem (`js/theme-init.js`) i zapisem preferencji w `localStorage`.
+- Lightbox w galeriach podstron usług: podpis i pozycja zdjęcia, `role="dialog"`, `aria-modal`, obsługa Entera, spacji, Escape i strzałek oraz pułapka i przywracanie fokusa.
+- Przełącznik motywu jasny/ciemny z rozstrzygnięciem motywu przed renderem (`js/theme-init.js`) i zapisem preferencji w `localStorage`. Domyślny motyw wynika z ustawienia systemowego.
 - Modal informacyjny o demonstracyjnym charakterze serwisu: pułapka fokusa, obsługa Escape, blokada przewijania i praca również przy niedostępnym `localStorage`.
 - Mapa Google osadzana dopiero po zgodzie użytkownika, z zapamiętaniem decyzji w `localStorage`.
-- Wspólny rejestr ikon SVG (`js/modules/icons.js`) — 13 kluczy `[data-icon]` podstawianych w czasie działania, bez plików ikon w `assets/`.
+- Wspólny rejestr ikon interfejsu SVG (`js/modules/icons.js`) — 13 kluczy `[data-icon]` podstawianych w czasie działania.
 - Rejestracja Service Workera, precache powłoki aplikacji i strona zastępcza `offline.html`.
 - Prefetch podstron oferty przy najechaniu lub fokusie, wyłączany przy `Save-Data` i wolnych połączeniach.
 
@@ -50,7 +52,7 @@ Adres skonfigurowany jako `homepage` w `package.json` oraz jako adres kanoniczny
 
 ### Architektura
 
-- Każda utrzymywana strona jest osobnym dokumentem HTML z własnymi metadanymi i danymi strukturalnymi. Wspólny nagłówek i stopka są dołączane dyrektywami `<!-- @layout … -->` i `<!-- @include partials/… -->`, a renderer `scripts/utils/partials.js` rozwija je przy buildzie, w serwerze developerskim i w skryptach kontrolnych.
+- Każda utrzymywana strona jest osobnym dokumentem HTML z własnymi metadanymi. Wspólny nagłówek i stopka są dołączane dyrektywami `<!-- @layout … -->` i `<!-- @include partials/… -->`, a renderer `scripts/utils/partials.js` rozwija je przy buildzie, w serwerze developerskim i w skryptach kontrolnych.
 - Renderer jest bramką jakości: przerywa pracę przy brakującym partialu, nieopisanej zmiennej `{{…}}`, zdublowanym lub niepoprawnym `@layout`, `@include` wychodzącym poza `partials/`, cyklu dołączeń oraz przy dyrektywie lub tokenie pozostałym po renderowaniu.
 - CSS jest podzielony na moduły (`tokens`, `base`, `layout`, `components`, `sections`, `utilities`, `subpages`) scalane przez `@import`; build PostCSS rozwija je do jednego pliku `dist/css/style.min.css`.
 - JavaScript jest podzielony na moduły ES (`nav`, `ui-core`, `icons`, `forms`, `lightbox`, `map-consent`, `prefetch`, `home`, `project-banner`, `utils`). `js/script.js` eksponuje je w przestrzeni `window.SC` i uruchamia inicjalizatory warunkowo, na podstawie obecności selektorów na stronie.
@@ -69,7 +71,7 @@ DS-construction-pr01-SolidCraft/
 ├── partials/                    # wspólne fragmenty layoutu (źródło nagłówka i stopki)
 ├── css/                         # style.css i moduły w css/modules/
 ├── js/                          # script.js, theme-init.js, sw-register.js i moduły w js/modules/
-├── assets/                      # fonts/, img-src/ (obrazy źródłowe), img/ (warianty z sharp)
+├── assets/                      # fonts/, img-src/ (obrazy źródłowe), img/ (publiczne zasoby graficzne)
 ├── scripts/                     # build, serwer deweloperski, walidacja i QA
 ├── .github/workflows/           # workflow CI
 ├── docs/                        # settings.md, CHANGELOG.md, archive/
@@ -84,7 +86,7 @@ DS-construction-pr01-SolidCraft/
 ### Instalacja
 
 ```bash
-npm install
+npm ci
 ```
 
 Wymagania: Node.js w wersji `>=22.19.0`. Wszystkie zależności są zależnościami deweloperskimi — runtime strony nie korzysta z pakietów npm.
@@ -95,7 +97,7 @@ Wymagania: Node.js w wersji `>=22.19.0`. Wszystkie zależności są zależności
 npm run dev
 ```
 
-Serwer deweloperski działa pod adresem `http://127.0.0.1:15500/`, renderuje partiale przy każdym żądaniu HTML i automatycznie odświeża stronę po zapisie pliku. Serwer HTTP jest konieczny — strony korzystają z modułów ES, Service Workera i manifestu wskazywanego ścieżką bezwzględną, więc otwarcie pliku przez `file://` nie odwzoruje zachowania produkcyjnego.
+Serwer deweloperski domyślnie działa pod adresem `http://127.0.0.1:15500/`, renderuje partiale przy każdym żądaniu HTML, odświeża zmienione arkusze CSS i po pozostałych obserwowanych zmianach przeładowuje stronę. Serwer HTTP jest konieczny — strony korzystają z modułów ES, Service Workera i manifestu wskazywanego ścieżką bezwzględną, więc otwarcie pliku przez `file://` nie odwzoruje zachowania produkcyjnego.
 
 ### Dostępne skrypty
 
@@ -119,7 +121,7 @@ Lokalna bramka przed wdrożeniem sprawdza linki i odwołania do zasobów w rende
 
 ### Wdrożenie
 
-Ręczne wdrożenie produkcyjne po pomyślnym buildzie:
+Ręczne wdrożenie produkcyjne wymaga Netlify CLI skonfigurowanego dla docelowej witryny. [Szczegóły wdrożenia](docs/settings.md#10-deployment)
 
 ```bash
 npm run build
@@ -129,9 +131,9 @@ netlify deploy --prod --dir=dist
 Repozytorium zawiera konfigurację wdrożenia na Netlify:
 
 - `netlify.toml` — komenda build `npm run build:dist`, katalog publikacji `dist`.
-- `_redirects` — przekierowania 301 dla adresów bez rozszerzenia `.html` i ze slashem końcowym, przekierowania 301 z dawnych polskich adresów (`oferta/`, `regulamin`, `polityka-prywatnosci`, `/doc/`) do nowych ścieżek oraz reguła 404 na `/404.html`.
+- `_redirects` — przekierowania 301 dla wybranych aliasów i dawnych ścieżek oraz reguła 404 na `/404.html`.
 - `_headers` — nagłówki `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` i `X-Robots-Tag`.
-- Formularz kontaktowy jest przygotowany pod Netlify Forms (atrybuty `netlify`, `netlify-honeypot="bot-field"` oraz ukryte pole `form-name`). Repozytorium nie zawiera własnej implementacji obsługi zgłoszeń.
+- Formularz kontaktowy jest przygotowany pod Netlify Forms (atrybuty `netlify`, `netlify-honeypot="bot-field"` oraz ukryte pole `form-name`). Przetwarzanie zgłoszeń odbywa się po stronie hostingu przy włączonej obsłudze Netlify Forms.
 
 Ciągła integracja: workflow GitHub Actions `CI` (status `CI / quality-gate`) buduje projekt i uruchamia bramki QA dla zmian na `main` oraz pull requestów do `main`. Workflow niczego nie wdraża — wdrożenie pozostaje po stronie Netlify; kontrakt workflow opisuje [`docs/settings.md`](docs/settings.md).
 
@@ -151,9 +153,9 @@ Dokumentacja nie zawiera potwierdzenia zgodności z konkretnym poziomem WCAG —
 
 ### SEO
 
-- `title`, `meta description`, `canonical` i `meta robots` na stronach; `noindex` dla `404.html`, `offline.html` oraz `thank-you.html` (`noindex, follow`).
-- Metadane Open Graph i Twitter Card wraz z obrazami w `assets/img/og/`.
-- Dane strukturalne JSON-LD: `WebSite`, `CollectionPage`, `ItemList` i `FAQPage`. Znaczniki opisujące fikcyjny podmiot gospodarczy zostały usunięte, zgodnie z demonstracyjnym charakterem serwisu.
+- `title`, `meta description` i `meta robots` na wszystkich stronach. Strona `offline.html` nie ma `canonical`. `404.html` i `offline.html` mają `noindex, nofollow`, a `thank-you.html` ma `noindex, follow`.
+- Metadane Open Graph i Twitter Card na stronie głównej, stronach usług, stronach dokumentów i stronie 404, z obrazami z `assets/img/og/`.
+- Dane JSON-LD opisują witrynę i listę usług na stronie głównej (`WebSite`, `CollectionPage`, `ItemList`), poszczególne podstrony (`WebPage`) oraz FAQ na stronie głównej i stronach usług (`FAQPage`).
 - `robots.txt` z odwołaniem do `/sitemap.xml`; sam plik sitemapy nie jest utrzymywany w repozytorium — powstaje jako `dist/sitemap.xml` podczas `build`.
 
 ### PWA i obsługa offline
@@ -161,10 +163,10 @@ Dokumentacja nie zawiera potwierdzenia zgodności z konkretnym poziomem WCAG —
 - `manifest.webmanifest` definiuje `id`, `start_url` i `scope` `/`, tryb `standalone`, kolory motywu, ikony (w tym `maskable`), trzy skróty aplikacji oraz zrzuty ekranu dla widoku wąskiego i szerokiego.
 - `js/sw-register.js` rejestruje `/sw.js` w zakresie `/` po zdarzeniu `load`.
 - W drzewie źródłowym `CACHE_VERSION` ma wartość `"dev"`, a lista precache jest pusta — taki worker instaluje się czysto i działa w trybie network-only, więc lokalne zmiany nie są przesłaniane przez cache.
-- W buildzie produkcyjnym `dist/sw.js` otrzymuje wyliczoną listę precache i wersję cache. Dokumenty HTML korzystają ze strategii network-first z fallbackiem na `/offline.html`. Strategia cache-first obejmuje zasoby statyczne z listy precache oraz zasoby takie jak style, skrypty i fonty. Przy aktywacji worker usuwa wyłącznie nieaktualne cache z prefiksem `solidcraft-v`.
+- W buildzie produkcyjnym `dist/sw.js` otrzymuje wyliczoną listę precache i wersję cache. Dokumenty HTML korzystają ze strategii network-first. Po awarii połączenia worker zwraca stronę z cache lub `/offline.html`. Strategia cache-first obejmuje zasoby statyczne z listy precache oraz zasoby takie jak style, skrypty i fonty. Przy aktywacji worker usuwa wyłącznie nieaktualne cache z prefiksem `solidcraft-v`.
 - Obrazy spoza precache korzystają ze strategii network-first z rewalidacją cache HTTP (`cache: "no-cache"`). Udana odpowiedź aktualizuje Cache Storage pod tym samym URL-em. Błędy HTTP są przekazywane do klienta i zachowują zapisany obraz, z którego worker korzysta po awarii połączenia.
 
-Manifest i Service Worker są wskazywane ścieżkami bezwzględnymi, więc działają przy serwowaniu serwisu z katalogu głównego domeny. Testy Service Workera (`npm run qa:sw`) i ich zakres opisuje [`docs/settings.md`](docs/settings.md). Repozytorium nie zawiera weryfikacji instalowalności PWA ani testów offline zbudowanego serwisu.
+Manifest i Service Worker używają ścieżek od katalogu głównego domeny. `npm run qa:sw` sprawdza kod źródłowy workera na danych testowych. Instalowalność PWA i działanie offline gotowego buildu wymagają osobnej weryfikacji. [Zakres testów Service Workera](docs/settings.md#service-worker-qa)
 
 ### Wydajność
 
@@ -177,7 +179,7 @@ Manifest i Service Worker są wskazywane ścieżkami bezwzględnymi, więc dzia�
 - Precache powłoki aplikacji i runtime cache w Service Workerze.
 - Progi jakości zdefiniowane w `lighthouse.config.json`.
 
-Repozytorium nie zawiera zapisanych wyników pomiarów wydajności.
+Raporty z aktualnych pomiarów Lighthouse powstają lokalnie. [Konfiguracja Lighthouse](docs/settings.md#lighthouse)
 
 ### Dane i trwałość stanu
 
@@ -190,7 +192,7 @@ Repozytorium nie zawiera zapisanych wyników pomiarów wydajności.
 
 - Pliki źródłowe do edycji: `partials/header.html`, `partials/footer.html`, `css/style.css` i `css/modules/**`, `js/script.js`, `js/theme-init.js`, `js/sw-register.js`, `js/modules/**`, `assets/img-src/**` oraz logika runtime w `sw.js`.
 - Wspólna warstwa layoutu ma jedno źródło — edytuj partial, nie wyrenderowaną kopię w `dist/`.
-- Nie edytuj ręcznie: zawartości `dist/` (w tym `dist/sitemap.xml` i `dist/sw.js`), bloku między znacznikami `build:sw-manifest` w `sw.js` oraz `assets/img/**`.
+- Nie edytuj ręcznie zawartości `dist/`, bloku `build:sw-manifest` w `sw.js` ani zasobów graficznych generowanych przez [pipeline obrazów](docs/settings.md#6-image-pipeline).
 - Po zmianie plików źródłowych uruchom `npm run build`, a po zmianie obrazów źródłowych `npm run images:build`. Obraz podmieniony pod tą samą nazwą wymaga ponownego kodowania: `npm run images:build -- --only=<grupa> --force`.
 - Nazwy `CI` i `quality-gate` są częścią kontraktu — zmiana którejkolwiek odłącza wymagany status check w ustawieniach ochrony gałęzi.
 - Skrypty, build, pipeline obrazów, QA i CI są opisane w [`docs/settings.md`](docs/settings.md), który pozostaje jedynym źródłem prawdy dla tej warstwy; historia zmian jest prowadzona w [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
@@ -214,6 +216,8 @@ SolidCraft is a static, multi-page website for a construction and renovation com
 
 The site is demonstrational and labeled as such in its content: a first-visit modal credits KP_Code Digital Studio as the author of this sample implementation, and the client-logo and testimonial sections are marked as examples. The repository contains no backend and no database; the server-side layer is limited to static hosting configuration.
 
+The project author is Kamil Król (KP_Code Digital Studio). The contact form and `studio@kpcode.pl` reach the author, whose locality is shown on the footer map.
+
 The shared header and footer have a single source in `partials/` and are expanded into complete HTML documents at build time — no page composition happens in the browser.
 
 ### Live Version
@@ -223,13 +227,13 @@ The address configured as `homepage` in `package.json` and as the canonical URL 
 ### Key Features
 
 - Multi-page navigation with a shared header from `partials/header.html`: offer dropdown, a mobile variant (`aria-expanded`, keyboard support), and active-section highlighting (scroll spy).
-- Contact form with `novalidate` and its own validation layer: Polish phone number masking and validation, error messages linked through `aria-describedby`, `aria-invalid`, and a `role="status"` message area.
+- The contact form uses native validation until its script registers enhanced handling and sets `noValidate`. The enhanced form formats and validates Polish phone numbers, associates errors with fields via `aria-describedby` and `aria-invalid`, and announces messages through `role="status"`.
 - The form includes a hidden honeypot field (`bot-field`). The script blocks submission during the first 2 seconds after form initialization and preserves the entered data. Submission requests have a 10 s timeout.
-- Lightbox for offer cards and the project gallery: `role="dialog"`, `aria-modal`, Enter/Space activation, Escape, arrow navigation, focus trap, and focus restore to the triggering element.
-- Light/dark theme toggle with pre-render theme resolution (`js/theme-init.js`) and preference persistence in `localStorage`.
+- Lightbox in the service-page galleries with image captions and positions, `role="dialog"`, `aria-modal`, Enter, Space, Escape and arrow controls, focus trapping, and focus restoration.
+- Light/dark theme toggle with pre-render theme resolution (`js/theme-init.js`) and preference persistence in `localStorage`. The theme defaults to the system preference.
 - Informational modal about the demonstrational nature of the site: focus trap, Escape handling, scroll lock, and correct behavior when `localStorage` is unavailable.
 - Google map embedded only after user consent, with the decision persisted in `localStorage`.
-- Shared SVG icon registry (`js/modules/icons.js`) — 13 `[data-icon]` keys resolved at runtime, with no icon files in `assets/`.
+- Shared registry of SVG interface icons (`js/modules/icons.js`) — 13 `[data-icon]` keys resolved at runtime.
 - Service Worker registration, app-shell precaching, and an `offline.html` fallback page.
 - Prefetch of service subpages on hover or focus, disabled for `Save-Data` and slow connections.
 
@@ -256,7 +260,7 @@ The address configured as `homepage` in `package.json` and as the canonical URL 
 
 ### Architecture
 
-- Every maintained page is a separate HTML document with its own metadata and structured data. The shared header and footer are pulled in with `<!-- @layout … -->` and `<!-- @include partials/… -->` directives, and the `scripts/utils/partials.js` renderer expands them during the build, in the development server, and in the checking scripts.
+- Every maintained page is a separate HTML document with its own metadata. The shared header and footer are pulled in with `<!-- @layout … -->` and `<!-- @include partials/… -->` directives, and the `scripts/utils/partials.js` renderer expands them during the build, in the development server, and in the checking scripts.
 - The renderer is itself a gate: it stops on a missing partial, an undeclared `{{…}}` variable, a duplicated or malformed `@layout`, an `@include` escaping `partials/`, an include cycle, and on any directive or token surviving rendering.
 - CSS is split into modules (`tokens`, `base`, `layout`, `components`, `sections`, `utilities`, `subpages`) composed via `@import`; the PostCSS build inlines them into a single `dist/css/style.min.css`.
 - JavaScript is split into ES modules (`nav`, `ui-core`, `icons`, `forms`, `lightbox`, `map-consent`, `prefetch`, `home`, `project-banner`, `utils`). `js/script.js` exposes them under `window.SC` and runs initializers conditionally, based on the presence of selectors on the page.
@@ -275,7 +279,7 @@ DS-construction-pr01-SolidCraft/
 ├── partials/                    # shared layout fragments (header and footer source)
 ├── css/                         # style.css and modules in css/modules/
 ├── js/                          # script.js, theme-init.js, sw-register.js and modules in js/modules/
-├── assets/                      # fonts/, img-src/ (source images), img/ (sharp variants)
+├── assets/                      # fonts/, img-src/ (source images), img/ (public image assets)
 ├── scripts/                     # build, development server, validation and QA
 ├── .github/workflows/           # CI workflow
 ├── docs/                        # settings.md, CHANGELOG.md, archive/
@@ -290,7 +294,7 @@ DS-construction-pr01-SolidCraft/
 ### Installation
 
 ```bash
-npm install
+npm ci
 ```
 
 Requirements: Node.js `>=22.19.0`. All dependencies are development dependencies — the site runtime does not use npm packages.
@@ -301,7 +305,7 @@ Requirements: Node.js `>=22.19.0`. All dependencies are development dependencies
 npm run dev
 ```
 
-The development server runs at `http://127.0.0.1:15500/`, renders partials on every HTML request, and reloads the page automatically when a file is saved. An HTTP server is required — the pages rely on ES modules, a Service Worker, and a manifest referenced by an absolute path, so opening files over `file://` will not reproduce production behavior.
+The development server defaults to `http://127.0.0.1:15500/`, renders partials on every HTML request, refreshes changed stylesheets, and reloads the page for other watched changes. An HTTP server is required — the pages rely on ES modules, a Service Worker, and a manifest referenced by an absolute path, so opening files over `file://` will not reproduce production behavior.
 
 ### Available Scripts
 
@@ -325,7 +329,7 @@ The local pre-deploy gate checks links and asset references in the rendered page
 
 ### Deployment
 
-Manual production deployment after a successful build:
+Manual production deployment requires Netlify CLI configured for the target site. [Deployment details](docs/settings.md#10-deployment)
 
 ```bash
 npm run build
@@ -335,9 +339,9 @@ netlify deploy --prod --dir=dist
 The repository includes Netlify deployment configuration:
 
 - `netlify.toml` — build command `npm run build:dist`, publish directory `dist`.
-- `_redirects` — 301 redirects for extensionless and trailing-slash paths, 301 redirects from the legacy Polish URLs (`oferta/`, `regulamin`, `polityka-prywatnosci`, `/doc/`) to the new paths, plus a 404 rule pointing to `/404.html`.
+- `_redirects` — 301 redirects for selected aliases and legacy paths, plus a 404 rule pointing to `/404.html`.
 - `_headers` — `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`, and `X-Robots-Tag` headers.
-- The contact form is marked up for Netlify Forms (`netlify`, `netlify-honeypot="bot-field"` attributes and a hidden `form-name` field). The repository contains no custom submission handling implementation.
+- The contact form is marked up for Netlify Forms (`netlify`, `netlify-honeypot="bot-field"` attributes and a hidden `form-name` field). The host processes submissions when Netlify Forms is enabled.
 
 Continuous integration: the `CI` GitHub Actions workflow (status `CI / quality-gate`) builds the project and runs the QA gates for changes to `main` and for pull requests targeting `main`. The workflow deploys nothing — deployment stays with Netlify; the workflow contract is documented in [`docs/settings.md`](docs/settings.md).
 
@@ -357,9 +361,9 @@ This documentation makes no claim of conformance with a specific WCAG level — 
 
 ### SEO
 
-- `title`, `meta description`, `canonical`, and `meta robots` across pages; `noindex` for `404.html`, `offline.html`, and `thank-you.html` (`noindex, follow`).
-- Open Graph and Twitter Card metadata with images in `assets/img/og/`.
-- JSON-LD structured data: `WebSite`, `CollectionPage`, `ItemList`, and `FAQPage`. Markup describing a fictitious business entity was removed, in line with the demonstrational nature of the site.
+- `title`, `meta description`, and `meta robots` on every page. The `offline.html` page omits `canonical`. The 404 and offline pages use `noindex, nofollow`, while `thank-you.html` uses `noindex, follow`.
+- Open Graph and Twitter Card metadata on the home, service, legal, and 404 pages, with images from `assets/img/og/`.
+- JSON-LD describes the site and service list on the home page (`WebSite`, `CollectionPage`, `ItemList`), individual pages (`WebPage`), and FAQs on the home and service pages (`FAQPage`).
 - `robots.txt` points to `/sitemap.xml`; the sitemap file itself is not maintained in the repository — it is produced as `dist/sitemap.xml` during `build`.
 
 ### PWA and Offline Support
@@ -367,10 +371,10 @@ This documentation makes no claim of conformance with a specific WCAG level — 
 - `manifest.webmanifest` defines `id`, `start_url` and `scope` `/`, `standalone` display, theme colors, icons (including `maskable`), three app shortcuts, and screenshots for narrow and wide form factors.
 - `js/sw-register.js` registers `/sw.js` with scope `/` after the `load` event.
 - In the source tree `CACHE_VERSION` is `"dev"` and the precache list is empty — such a worker installs cleanly and runs network-only, so local edits are never shadowed by a cached copy.
-- In the production build, `dist/sw.js` receives the derived precache list and cache version. HTML documents use network-first with an `/offline.html` fallback. Cache-first covers precached static assets and assets such as styles, scripts, and fonts. On activation, the worker deletes only superseded caches with the `solidcraft-v` prefix.
+- In the production build, `dist/sw.js` receives the derived precache list and cache version. HTML documents use network-first. On a network failure, the worker returns a cached page or `/offline.html`. Cache-first covers precached static assets and assets such as styles, scripts, and fonts. On activation, the worker deletes only superseded caches with the `solidcraft-v` prefix.
 - Images outside the precache use network-first with HTTP cache revalidation (`cache: "no-cache"`). Successful responses update Cache Storage at the same URL. HTTP errors pass through to the client and preserve the cached image, which the worker serves if the network request fails.
 
-The manifest and Service Worker are referenced by absolute paths, so they work when the site is served from the domain root. The Service Worker tests (`npm run qa:sw`) and their scope are documented in [`docs/settings.md`](docs/settings.md). The repository contains no PWA installability verification and no offline tests of the built site.
+The manifest and Service Worker use site-root paths. `npm run qa:sw` exercises the worker source with fixtures. PWA installability and offline behavior of the built site require separate verification. [Service Worker test coverage](docs/settings.md#service-worker-qa)
 
 ### Performance
 
@@ -383,7 +387,7 @@ The manifest and Service Worker are referenced by absolute paths, so they work w
 - App-shell precaching and runtime caching in the Service Worker.
 - Quality thresholds defined in `lighthouse.config.json`.
 
-The repository contains no recorded performance measurement results.
+Lighthouse writes reports for current measurements locally. [Lighthouse configuration](docs/settings.md#lighthouse)
 
 ### Data and State Persistence
 
@@ -396,7 +400,7 @@ The repository contains no recorded performance measurement results.
 
 - Editable source files: `partials/header.html`, `partials/footer.html`, `css/style.css` and `css/modules/**`, `js/script.js`, `js/theme-init.js`, `js/sw-register.js`, `js/modules/**`, `assets/img-src/**`, and the runtime logic in `sw.js`.
 - The shared layout has one source — edit the partial, not the rendered copy in `dist/`.
-- Do not edit by hand: anything under `dist/` (including `dist/sitemap.xml` and `dist/sw.js`), the block between the `build:sw-manifest` markers in `sw.js`, and `assets/img/**`.
+- Keep `dist/`, the `build:sw-manifest` block in `sw.js`, and image variants generated by the [image pipeline](docs/settings.md#6-image-pipeline) free of manual edits.
 - After changing source files run `npm run build`; after changing source images run `npm run images:build`. An image replaced under the same name must be re-encoded: `npm run images:build -- --only=<group> --force`.
 - The `CI` and `quality-gate` names are part of the contract — renaming either detaches the required status check in branch-protection settings.
 - Scripts, the build, the image pipeline, QA, and CI are documented in [`docs/settings.md`](docs/settings.md), which remains the single source of truth for that layer; the change history is kept in [`docs/CHANGELOG.md`](docs/CHANGELOG.md).
