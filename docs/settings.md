@@ -7,7 +7,7 @@ This document is the canonical reference for the SolidCraft development environm
 
 | Area | Tool / Configuration |
 | --- | --- |
-| Node.js | `>=22.19.0` |
+| Node.js | `^22.22.3 \|\| ^24.15.0 \|\| >=26.0` |
 | Package manager | npm with `package-lock.json` |
 | Development server | Native Node.js — `scripts/dev-server.mjs` |
 | HTML composition | `scripts/utils/partials.js` |
@@ -24,6 +24,8 @@ This document is the canonical reference for the SolidCraft development environm
 
 `package.json` defines npm scripts and dependency ranges. `package-lock.json` records the resolved versions.
 Use `npm ci` to install the locked dependency set. Install the browser used by the local Playwright suites with `npx playwright install chromium`.
+
+Sharp's optional Windows x86 binary requires Node.js 20, which is outside the project's supported Node.js range.
 
 ## 2. Development Environment
 
@@ -447,7 +449,7 @@ Workflow: `.github/workflows/ci.yml`.
 | Job | `quality-gate` |
 | Status check | `CI / quality-gate` |
 | Runner | `ubuntu-24.04` |
-| Node.js | `24` LTS |
+| Node.js | `^24.15.0` (24 LTS) |
 | Timeout | 15 minutes |
 | Permissions | `contents: read` |
 | Dependency installation | `npm ci` |

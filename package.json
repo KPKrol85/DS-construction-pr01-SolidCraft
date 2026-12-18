@@ -39,11 +39,11 @@
     "baseline-browser-mapping": "^2.10.0",
     "chrome-launcher": "^1.2.1",
     "cross-env": "^10.1.0",
-    "cssnano": "^6.1.2",
-    "esbuild": "^0.27.0",
+    "cssnano": "^10.1.1",
+    "esbuild": "^0.28.1",
     "lighthouse": "^13.4.1",
     "playwright": "^1.54.2",
-    "postcss": "^8.5.6",
+    "postcss": "^8.5.34",
     "postcss-cli": "^11.0.1",
     "postcss-import": "^16.1.1",
     "postcss-preset-env": "^10.4.0",
@@ -52,6 +52,6 @@
     "terser": "^5.31.0"
   },
   "engines": {
-    "node": ">=22.19.0"
+    "node": "^22.22.3 || ^24.15.0 || >=26.0"
   }
 }

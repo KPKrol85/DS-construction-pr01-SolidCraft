@@ -39,7 +39,7 @@ Adres skonfigurowany jako `homepage` w `package.json` oraz jako adres kanoniczny
 
 **Tooling i build**
 
-- Node.js `>=22.19.0` (pole `engines`)
+- Node.js `^22.22.3 || ^24.15.0 || >=26.0` (pole `engines`)
 - PostCSS z `postcss-cli` (`postcss-import`, `postcss-preset-env` stage 3, `autoprefixer`, `cssnano`)
 - esbuild (bundling i minifikacja JS, target `es2018`, format `iife`)
 - sharp (generowanie wariantów obrazów)
@@ -89,7 +89,7 @@ DS-construction-pr01-SolidCraft/
 npm ci
 ```
 
-Wymagania: Node.js w wersji `>=22.19.0`. Wszystkie zależności są zależnościami deweloperskimi — runtime strony nie korzysta z pakietów npm.
+Wymagania: Node.js w zakresie `^22.22.3 || ^24.15.0 || >=26.0`. Wszystkie zależności są zależnościami deweloperskimi — runtime strony nie korzysta z pakietów npm.
 
 ### Development lokalny
 
@@ -247,7 +247,7 @@ The address configured as `homepage` in `package.json` and as the canonical URL 
 
 **Tooling and build**
 
-- Node.js `>=22.19.0` (`engines` field)
+- Node.js `^22.22.3 || ^24.15.0 || >=26.0` (`engines` field)
 - PostCSS with `postcss-cli` (`postcss-import`, `postcss-preset-env` stage 3, `autoprefixer`, `cssnano`)
 - esbuild (JS bundling and minification, target `es2018`, format `iife`)
 - sharp (image variant generation)
@@ -297,7 +297,7 @@ DS-construction-pr01-SolidCraft/
 npm ci
 ```
 
-Requirements: Node.js `>=22.19.0`. All dependencies are development dependencies — the site runtime does not use npm packages.
+Requirements: Node.js `^22.22.3 || ^24.15.0 || >=26.0`. All dependencies are development dependencies — the site runtime does not use npm packages.
 
 ### Local Development
 

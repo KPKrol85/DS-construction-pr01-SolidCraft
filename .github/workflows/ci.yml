@@ -35,13 +35,11 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v7
 
-      # Node 24 LTS: the repository pins no version of its own (engines is
-      # ">=22.19.0" and netlify.toml sets none), so CI tracks the current Active
-      # LTS line.
+      # Use the Node 24 LTS releases allowed by package.json engines.
       - name: Set up Node.js
         uses: actions/setup-node@v7
         with:
-          node-version: '24'
+          node-version: '^24.15.0'
           cache: npm
           cache-dependency-path: package-lock.json
 

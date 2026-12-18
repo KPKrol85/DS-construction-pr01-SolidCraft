@@ -147,6 +147,8 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Build and Tooling
 
+- Upgraded cssnano, esbuild, and PostCSS to resolve all remaining npm audit findings.
+- Updated the supported Node.js range to `^22.22.3 || ^24.15.0 || >=26.0` and aligned CI with the compatible Node.js 24 LTS releases.
 - Updated development dependencies within their declared ranges and resolved all critical and high findings reported by the npm audit.
 - Limited Open Graph and PWA screenshot generation to one output per master at its source format and dimensions.
 - Removed the superseded `watch:css` and `watch:js` commands from the local workflow.
