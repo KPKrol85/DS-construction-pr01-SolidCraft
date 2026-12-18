@@ -147,6 +147,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 
 ### Build and Tooling
 
+- Updated development dependencies within their declared ranges and resolved all critical and high findings reported by the npm audit.
 - Limited Open Graph and PWA screenshot generation to one output per master at its source format and dimensions.
 - Removed the superseded `watch:css` and `watch:js` commands from the local workflow.
 - Added an optional `DEV_SERVER_PORT` override for parallel development previews with strict validation and no fallback on port conflicts.
