@@ -1097,10 +1097,45 @@
     box-shadow 0.18s ease;
 }
 
-/* The optional service field stays a native select, keeping the platform
-   picker and its arrow; it only shares the inputs' box and states. */
 .form select {
   cursor: pointer;
+}
+
+@supports (mask-image: none) {
+  @media not (forced-colors: active) {
+    .form .form-row:has(> #f-service) {
+      position: relative;
+    }
+
+    .form .form-row:has(> #f-service) > select {
+      padding-inline-end: calc(var(--space-7) + var(--space-3));
+    }
+
+    .form .form-row:has(> #f-service)::before,
+    .form .form-row:has(> #f-service)::after {
+      content: "";
+      position: absolute;
+      grid-area: 2 / 1;
+      inset-block: 1px;
+      inset-inline-end: 1px;
+      aspect-ratio: 1;
+      pointer-events: none;
+    }
+
+    /* Keep native control metrics and cover the arrow inside the border. */
+    .form .form-row:has(> #f-service)::before {
+      border-start-end-radius: calc(var(--radius-2) - 1px);
+      border-end-end-radius: calc(var(--radius-2) - 1px);
+      background: var(--bg);
+    }
+
+    .form .form-row:has(> #f-service)::after {
+      background: var(--c-ink);
+      opacity: 0.8;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 6l4 4 4-4' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+        center / var(--fs-4) no-repeat;
+    }
+  }
 }
 
 .form textarea {
