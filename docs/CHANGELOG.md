@@ -146,6 +146,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Corrected illustrative service descriptions and removed unsupported warranty, certification, and pricing claims.
 - Clarified that the project examples use illustrations and that the embedded map shows the project author's locality.
 - Added the `mobile-web-app-capable` meta tag to resolve Chrome's deprecation warning while retaining Apple-specific metadata.
+- Removed the forced `/thank-you` redirect that converted Netlify Forms submission requests from POST to GET and discarded their payloads.
 
 ### Build and Tooling
 
