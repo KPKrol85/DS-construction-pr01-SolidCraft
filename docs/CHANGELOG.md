@@ -145,6 +145,7 @@ For each implementation task, determine `Changelog: yes` or `Changelog: no`. Add
 - Replaced the author's phone number in contact form guidance with instructions for the accepted format.
 - Corrected illustrative service descriptions and removed unsupported warranty, certification, and pricing claims.
 - Clarified that the project examples use illustrations and that the embedded map shows the project author's locality.
+- Added the `mobile-web-app-capable` meta tag to resolve Chrome's deprecation warning while retaining Apple-specific metadata.
 
 ### Build and Tooling
 
