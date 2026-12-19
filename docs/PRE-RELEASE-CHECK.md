@@ -1,124 +1,124 @@
-# SolidCraft — KONTROLA PRZED WYDANIEM
+# SolidCraft — PRE-RELEASE CHECK
 
-**Projekt:** DS-construction-pr01-SolidCraft
-**Wersja:** 1.0.0
-**Właściciel:** Kamil Król — KP_Code Digital Studio
-**Data weryfikacji:** 2026-11-29
-**Adres produkcyjny:** https://ds-construction-pr01-solidcraft.netlify.app/
-**Status:** W TRAKCIE
+**Project:** DS-construction-pr01-SolidCraft
+**Version:** 1.0.0
+**Owner:** Kamil Król — KP_Code Digital Studio
+**Verification date:** 2026-12-19
+**Production URL:** https://ds-construction-pr01-solidcraft.netlify.app/
+**Status:** COMPLETED
 
-**Zasada weryfikacji:** Potwierdź każdy punkt na podstawie aktualnego stanu projektu, dostępnych wyników testów i kontroli końcowych. Punkty niedotyczące projektu oznacz jako `N/D` z krótkim uzasadnieniem. Nierozwiązane problemy blokujące wydanie uniemożliwiają jego zatwierdzenie.
-
----
-
-## 1. Zakres i kompletność projektu
-
-- [x] Wszystkie wymagane strony, sekcje i zaplanowane funkcjonalności zostały zaimplementowane.
-- [x] Struktura projektu i dostarczone funkcjonalności są zgodne z zatwierdzonym zakresem.
-- [x] Nie pozostały niedokończone komponenty, treści zastępcze, dane testowe ani niezamierzone, niedziałające elementy interaktywne.
-- [x] Wspólne komponenty, w tym nawigacja, nagłówki, stopki i elementy interfejsu, są spójne na odpowiednich stronach.
-- [x] Wymagane strony pomocnicze i stany aplikacji, w tym 404, potwierdzenie sukcesu, stan pusty i tryb offline, są dostępne tam, gdzie mają zastosowanie.
-- [x] Nie pominięto żadnej istotnej funkcjonalności ani wymagania projektowego.
-
-## 2. Interfejs, UX i responsywność
-
-- [x] Strona główna, kluczowe podstrony, nawigacja i odnośniki wewnętrzne działają poprawnie.
-- [x] Przyciski CTA, galerie, menu, okna dialogowe, sekcje FAQ i pozostałe zaimplementowane interakcje działają zgodnie z założeniami.
-- [x] Układy stron wyświetlają się poprawnie na telefonach, tabletach i komputerach.
-- [x] Obrazy, ikony, czcionki i pozostałe zasoby wizualne ładują się i wyświetlają prawidłowo.
-- [x] Obsługiwane motywy jasny, ciemny i systemowy działają spójnie, jeśli występują.
-- [x] Nie występują istotne błędy układu, niepożądane przewijanie poziome ani regresje wizualne.
-- [x] W konsoli przeglądarki nie występują krytyczne błędy JavaScript.
-
-## 3. Dostępność i wydajność
-
-- [x] Nawigacja klawiaturą i widoczne wskaźniki fokusu działają prawidłowo.
-- [x] Elementy interaktywne posiadają dostępne nazwy, etykiety i odpowiednie stany.
-- [x] Nagłówki, punkty orientacyjne strony, teksty alternatywne obrazów i komunikaty formularzy spełniają wymagania dostępności.
-- [x] Kontrast tekstu i obsługa ograniczonego ruchu są zgodne z wymaganiami dostępności projektu.
-- [x] Dostępne kontrole dostępności przechodzą bez nierozwiązanych problemów krytycznych.
-- [x] Wyniki wydajności i wskaźniki Core Web Vitals spełniają przyjęte kryteria wydania projektu.
-
-## 4. Treści i standardy KP_Code
-
-- [x] Treści publiczne, identyfikacja marki, informacje o autorstwie i dane kontaktowe są poprawne oraz aktualne.
-- [x] Standard **KP_Code Digital Studio — Demonstration Content & Contact Standard** został wdrożony we wszystkich wymaganych obszarach projektu.
-- [x] Marki fikcyjne są jednoznacznie oznaczone, a informacje o autorstwie i demonstracyjnym charakterze projektu są prawidłowo przedstawione.
-- [x] Dane kontaktowe, przyciski CTA, treści FAQ i komunikaty dla użytkowników odpowiadają rzeczywistemu przeznaczeniu projektu.
-- [x] Nie występują niepotwierdzone deklaracje, fikcyjne kwalifikacje przedstawiane jako rzeczywiste ani wprowadzające w błąd opisy usług.
-- [x] Informacje demonstracyjne i treści charakterystyczne dla projektu są spójne na wszystkich odpowiednich stronach.
-
-## 5. Formularze i integracje
-
-- [x] Zaimplementowane formularze zawierają wymagane pola, etykiety i reguły walidacji.
-- [x] Wysyłanie formularzy, obsługa błędów i komunikaty potwierdzające działają prawidłowo.
-- [x] Wymagane zgody dotyczące prywatności, mechanizmy antyspamowe i zabezpieczenia przed botami są poprawnie skonfigurowane.
-- [x] Formularze kierują zgłoszenia do właściwego odbiorcy lub usługi.
-- [x] Wymagane integracje zewnętrzne, interfejsy API i usługi podmiotów trzecich są poprawnie skonfigurowane i działają.
-- [x] Nie występuje niezamierzone zbieranie danych, nieaktywne odwołania do integracji ani wprowadzające w błąd mechanizmy wysyłania formularzy.
-
-## 6. SEO i indeksowanie
-
-- [x] Tytuły stron, opisy meta, adresy kanoniczne i metadane udostępniania w mediach społecznościowych są poprawne.
-- [x] Dyrektywy indeksowania, pliki `robots.txt` i `sitemap.xml` odpowiadają zamierzonemu zakresowi publikowanych stron.
-- [x] Dane strukturalne są poprawne i zgodne z widocznymi treściami, jeśli zostały wdrożone.
-- [x] Publiczne adresy URL, odnośniki wewnętrzne i zasoby podglądu w mediach społecznościowych są poprawne oraz aktualne.
-- [x] Strony pomocnicze i strony przeznaczone wyłącznie do demonstracji mają odpowiednio skonfigurowane zasady indeksowania.
-
-## 7. PWA i obsługa trybu offline
-
-- [x] Manifest PWA, ikony aplikacji, skróty i zrzuty ekranu są poprawne oraz aktualne, jeśli występują.
-- [x] Instalacja PWA i uruchamianie aplikacji działają prawidłowo na obsługiwanych urządzeniach.
-- [x] Rejestracja Service Workera, obsługa pamięci podręcznej i aktualizacje aplikacji działają zgodnie z założeniami.
-- [x] Mechanizm awaryjny offline i odzyskiwanie połączenia działają w przewidzianym zakresie.
-- [x] Nie występują nierozwiązane błędy związane z Service Workerem ani pamięcią podręczną.
-
-## 8. Bezpieczeństwo, prywatność i dokumenty prawne
-
-- [x] Wymagane HTTPS, nagłówki bezpieczeństwa i reguły Content Security Policy są poprawnie skonfigurowane.
-- [x] Przekierowania, obsługa błędów i konfiguracja hostingu odpowiadają wymaganiom wdrożeniowym.
-- [x] Nie są publicznie dostępne żadne poufne dane, hasła, klucze dostępu, wrażliwe dane testowe ani niezamierzone artefakty deweloperskie.
-- [x] Polityka prywatności, polityka cookies, regulamin i pozostałe wymagane dokumenty prawne odpowiadają rzeczywistemu działaniu projektu.
-- [x] Licencja projektu, informacje o materiałach podmiotów trzecich i wymagane atrybucje zasobów są kompletne oraz poprawne.
-
-## 9. Build, testy i dokumentacja
-
-- [x] Instalacja zależności kończy się sukcesem.
-- [x] Kontrola jakości kodu i testy automatyczne przechodzą poprawnie.
-- [x] Produkcyjny build kończy się bez błędów.
-- [x] Artefakty produkcyjne zawierają wszystkie wymagane pliki, a dostępne kontrole integralności źródeł i wydania przechodzą poprawnie.
-- [x] Wyniki wymaganych kontroli funkcjonalności, dostępności i wydajności są akceptowalne.
-- [x] Wygenerowane zasoby i artefakty buildu są zgodne z kanonicznymi plikami źródłowymi.
-- [x] README, CHANGELOG i najważniejsze instrukcje techniczne są poprawne oraz aktualne.
-
-## 10. Wdrożenie i wydanie
-
-- [x] Wszystkie zatwierdzone zmiany przeznaczone do wydania zostały zapisane w commitach, a drzewo robocze Git jest czyste.
-- [x] Potwierdzono właściwy commit i numer wersji przeznaczonej do wydania.
-- [x] GitHub Actions lub skonfigurowany system CI ma status **SUCCESS** dla commita przeznaczonego do wydania.
-- [x] Zatwierdzony build produkcyjny został wdrożony z właściwej rewizji kodu.
-- [x] Witryna produkcyjna jest dostępna przez HTTPS i prawidłowo ładuje wymagane zasoby.
-- [x] Przeprowadzono krótką kontrolę produkcyjną potwierdzającą działanie kluczowych stron i interakcji.
-- [x] Zweryfikowano funkcjonalności zależne od środowiska produkcyjnego, w tym dostarczanie wiadomości z formularzy i ochronę antyspamową, jeśli występują.
-- [x] Konfiguracja hostingu, przekierowania i nagłówki bezpieczeństwa zostały zweryfikowane w środowisku produkcyjnym.
-- [x] Nie pozostały nierozwiązane problemy blokujące wydanie.
-- [x] Właściciel projektu zatwierdził wydanie.
-- [x] Utworzono tag Git dla zatwierdzonej wersji i właściwego commita.
-- [x] Tag został przesłany i zweryfikowany w zdalnym repozytorium.
+**Verification rule:** Confirm each item based on the current project state, available test results, and final checks. Mark items that do not apply to the project as `N/A` with a brief justification. Unresolved release-blocking issues prevent release approval.
 
 ---
 
-## Status końcowy wydania
+## 1. Project Scope and Completeness
 
-**Wynik:** OCZEKUJE
-**Wersja:** 1.0.0
-**Commit wydania:** OCZEKUJE
-**Tag Git:** OCZEKUJE
-**Adres produkcyjny:** https://ds-construction-pr01-solidcraft.netlify.app/
-**Data wydania:** OCZEKUJE
+- [x] All required pages, sections, and planned features have been implemented.
+- [x] The project structure and delivered features comply with the approved scope.
+- [x] No unfinished components, placeholder content, test data, or unintended non-functional interactive elements remain.
+- [x] Shared components, including navigation, headers, footers, and interface elements, are consistent across applicable pages.
+- [x] Required utility pages and application states, including 404, success confirmation, empty states, and offline mode, are available where applicable.
+- [x] No essential functionality or project requirement has been omitted.
 
-**Uwagi / wyjątki:** Końcowa weryfikacja projektu w toku.
+## 2. User Interface, UX, and Responsiveness
+
+- [x] The homepage, key subpages, navigation, and internal links function correctly.
+- [x] CTA buttons, galleries, menus, dialogs, FAQ sections, and other implemented interactions function as intended.
+- [x] Page layouts display correctly on mobile phones, tablets, and desktop computers.
+- [x] Images, icons, fonts, and other visual assets load and display correctly.
+- [x] Supported light, dark, and system themes function consistently, where applicable.
+- [x] No significant layout issues, unintended horizontal scrolling, or visual regressions are present.
+- [x] No critical JavaScript errors are present in the browser console.
+
+## 3. Accessibility and Performance
+
+- [x] Keyboard navigation and visible focus indicators function correctly.
+- [x] Interactive elements have accessible names, labels, and appropriate states.
+- [x] Headings, page landmarks, image alternative text, and form messages meet accessibility requirements.
+- [x] Text contrast and reduced-motion support comply with the project's accessibility requirements.
+- [x] Available accessibility checks pass without unresolved critical issues.
+- [x] Performance results and Core Web Vitals meet the established project release criteria.
+
+## 4. Content and KP_Code Standards
+
+- [x] Public-facing content, brand identity, authorship information, and contact details are accurate and up to date.
+- [x] The **KP_Code Digital Studio — Demonstration Content & Contact Standard** has been implemented across all required areas of the project.
+- [x] Fictional brands are clearly identified, and authorship and demonstration-purpose information are presented appropriately.
+- [x] Contact details, CTA buttons, FAQ content, and user-facing messages reflect the actual purpose of the project.
+- [x] No unsubstantiated claims, fictional qualifications presented as genuine, or misleading service descriptions are present.
+- [x] Demonstration information and project-specific content are consistent across all applicable pages.
+
+## 5. Forms and Integrations
+
+- [x] Implemented forms contain the required fields, labels, and validation rules.
+- [x] Form submissions, error handling, and confirmation messages function correctly.
+- [x] Required privacy consent, spam protection, and bot prevention mechanisms are configured correctly.
+- [x] Forms route submissions to the intended recipient or service.
+- [x] Required external integrations, APIs, and third-party services are configured correctly and operational.
+- [x] No unintended data collection, inactive integration references, or misleading form submission mechanisms are present.
+
+## 6. SEO and Indexing
+
+- [x] Page titles, meta descriptions, canonical URLs, and social sharing metadata are correct.
+- [x] Indexing directives, `robots.txt`, and `sitemap.xml` reflect the intended scope of published pages.
+- [x] Structured data is valid and consistent with visible content, where implemented.
+- [x] Public URLs, internal links, and social sharing preview assets are correct and up to date.
+- [x] Utility pages and demonstration-only pages have appropriate indexing rules.
+
+## 7. PWA and Offline Support
+
+- [x] The PWA manifest, application icons, shortcuts, and screenshots are correct and up to date, where applicable.
+- [x] PWA installation and application launch function correctly on supported devices.
+- [x] Service Worker registration, cache management, and application updates function as intended.
+- [x] Offline fallback and connection recovery function within the intended scope.
+- [x] No unresolved Service Worker or caching issues remain.
+
+## 8. Security, Privacy, and Legal Documentation
+
+- [x] Required HTTPS, security headers, and Content Security Policy rules are configured correctly.
+- [x] Redirects, error handling, and hosting configuration comply with deployment requirements.
+- [x] No confidential information, passwords, access keys, sensitive test data, or unintended development artifacts are publicly accessible.
+- [x] The privacy policy, cookie policy, terms and conditions, and other required legal documents reflect the actual behavior of the project.
+- [x] The project license, third-party notices, and required asset attributions are complete and accurate.
+
+## 9. Build, Testing, and Documentation
+
+- [x] Dependency installation completes successfully.
+- [x] Code quality checks and automated tests pass successfully.
+- [x] The production build completes without errors.
+- [x] Production artifacts contain all required files, and available source and release integrity checks pass successfully.
+- [x] Required functionality, accessibility, and performance verification results are acceptable.
+- [x] Generated assets and build artifacts are consistent with canonical source files.
+- [x] The README, CHANGELOG, and key technical instructions are accurate and up to date.
+
+## 10. Deployment and Release
+
+- [x] All approved changes intended for release have been committed, and the Git working tree is clean.
+- [x] The correct release commit and version number have been confirmed.
+- [x] GitHub Actions or the configured CI system reports **SUCCESS** for the release commit.
+- [x] The approved production build has been deployed from the correct source revision.
+- [x] The production website is accessible over HTTPS and loads all required assets correctly.
+- [x] A production smoke test has confirmed the functionality of key pages and interactions.
+- [x] Production-dependent functionality, including form message delivery and spam protection, has been verified, where applicable.
+- [x] Hosting configuration, redirects, and security headers have been verified in the production environment.
+- [x] No unresolved release-blocking issues remain.
+- [x] The project owner has approved the release.
+- [x] A Git tag has been created for the approved version and the correct commit.
+- [x] The tag has been pushed to and verified in the remote repository.
 
 ---
 
-*KP_Code Digital System — Jakość. Spójność. Gotowość do wydania.*
+## Final Release Status
+
+**Result:** PASS — RELEASE APPROVED
+**Version:** 1.0.0
+**Release commit:** ce97f5c12fa1371cc9aa111969c1e062bf3767a6
+**Git tag:** v1.0.0
+**Production URL:** https://ds-construction-pr01-solidcraft.netlify.app/
+**Release date:** 2026-12-19
+
+**Notes / Exceptions:** Final project verification has been completed. All release checklist items have been satisfied. No unresolved release-blocking issues remain. The production deployment has been verified, and the release has been approved by the project owner.
+
+---
+
+*KP_Code Digital System — Quality. Consistency. Release Readiness.*
